@@ -30,6 +30,13 @@ export function createApp({ dbPath, rateLimitMax = 30 } = {}) {
   app.use('/api/auth', createAuthRouter(store, { authMiddleware, authRateLimiter }));
   app.use('/api/protected', createProtectedRouter(store, { authMiddleware }));
 
+  app.use('/api', (req, res) => {
+    res.status(404).json({
+      error: 'API_ROUTE_NOT_FOUND',
+      message: `Endpoint not found: ${req.method} ${req.originalUrl}. Restart the backend server if routes were recently updated.`,
+    });
+  });
+
   // Central JSON error handler
   app.use((err, _req, res, _next) => {
     console.error('[BlueBeacon Auth Server Error]', err);

@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
+import { BrowserRouter } from 'react-router-dom';
+import { Loader2 } from 'lucide-react';
 import { BrandExperience } from './components/BrandExperience';
 import { AuthCard } from './components/AuthCard';
 import { LegalModal } from './components/ui/LegalModal';
+import { DashboardApp } from './components/dashboard/DashboardApp';
 import { authClient } from './services/authClient';
 
 export default function App() {
@@ -30,6 +33,27 @@ export default function App() {
     loadSession();
     return () => controller.abort();
   }, []);
+
+  if (isCheckingSession) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-slate-50 text-slate-600">
+        <Loader2 className="h-7 w-7 animate-spin text-sky-600" aria-hidden="true" />
+        <p className="text-sm font-medium">Verifying BlueBeacon session...</p>
+      </div>
+    );
+  }
+
+  if (user) {
+    return (
+      <BrowserRouter>
+        <DashboardApp
+          user={user}
+          onUserUpdated={setUser}
+          onSignedOut={() => setUser(null)}
+        />
+      </BrowserRouter>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-100 lg:flex lg:h-screen lg:items-center lg:justify-center lg:overflow-hidden lg:p-4">

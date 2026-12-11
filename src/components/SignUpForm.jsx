@@ -222,17 +222,15 @@ export function SignUpForm({ onSuccess, onOpenLegal, onSwitchToSignIn }) {
                 aria-checked={selected}
                 disabled={isSubmitting}
                 onClick={() => handleRoleSelect(roleOption.id)}
-                className={`flex flex-col justify-center rounded-xl border px-3.5 py-2.5 text-left shadow-xs transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-1 ${
-                  selected
-                    ? 'border-sky-600 bg-sky-50/75 ring-2 ring-sky-500/15'
-                    : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60'
-                }`}
+                className={`flex flex-col justify-center rounded-xl border px-3.5 py-2.5 text-left shadow-xs transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-1 ${selected
+                  ? 'border-sky-600 bg-sky-50/75 ring-2 ring-sky-500/15'
+                  : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60'
+                  }`}
               >
                 <div className="flex items-center gap-2">
                   <Icon
-                    className={`h-4 w-4 shrink-0 ${
-                      selected ? 'text-sky-600' : 'text-slate-500'
-                    }`}
+                    className={`h-4 w-4 shrink-0 ${selected ? 'text-sky-600' : 'text-slate-500'
+                      }`}
                     aria-hidden="true"
                   />
                   <span className="text-[13px] font-semibold text-slate-900">
@@ -240,11 +238,10 @@ export function SignUpForm({ onSuccess, onOpenLegal, onSwitchToSignIn }) {
                   </span>
                 </div>
                 <span
-                  className={`mt-1 pl-6 text-xs font-medium ${
-                    roleOption.id === 'officer'
-                      ? 'text-amber-700'
-                      : 'text-emerald-700'
-                  }`}
+                  className={`mt-1 pl-6 text-xs font-medium ${roleOption.id === 'officer'
+                    ? 'text-amber-700'
+                    : 'text-emerald-700'
+                    }`}
                 >
                   {roleOption.badge}
                 </span>
@@ -319,13 +316,12 @@ export function SignUpForm({ onSuccess, onOpenLegal, onSwitchToSignIn }) {
             <div className="mb-1.5 flex items-center justify-between text-xs">
               <span className="font-medium text-slate-600">Password strength</span>
               <span
-                className={`font-semibold ${
-                  passwordStrength.isStrong
-                    ? 'text-emerald-700'
-                    : passwordStrength.passedCount >= 3
+                className={`font-semibold ${passwordStrength.isStrong
+                  ? 'text-emerald-700'
+                  : passwordStrength.passedCount >= 3
                     ? 'text-amber-700'
                     : 'text-rose-600'
-                }`}
+                  }`}
               >
                 {passwordStrength.label}
               </span>
@@ -334,15 +330,14 @@ export function SignUpForm({ onSuccess, onOpenLegal, onSwitchToSignIn }) {
               {passwordStrength.rules.map((rule, index) => (
                 <div
                   key={rule.id}
-                  className={`h-1 rounded-full transition-colors ${
-                    index < passwordStrength.passedCount
-                      ? passwordStrength.isStrong
-                        ? 'bg-emerald-500'
-                        : passwordStrength.passedCount >= 3
+                  className={`h-1 rounded-full transition-colors ${index < passwordStrength.passedCount
+                    ? passwordStrength.isStrong
+                      ? 'bg-emerald-500'
+                      : passwordStrength.passedCount >= 3
                         ? 'bg-amber-500'
                         : 'bg-rose-500'
-                      : 'bg-slate-200'
-                  }`}
+                    : 'bg-slate-200'
+                    }`}
                 />
               ))}
             </div>
@@ -350,14 +345,12 @@ export function SignUpForm({ onSuccess, onOpenLegal, onSwitchToSignIn }) {
               {passwordStrength.rules.map((rule) => (
                 <li
                   key={rule.id}
-                  className={`flex items-center gap-1 text-[10.5px] ${
-                    rule.passed ? 'text-emerald-700' : 'text-slate-500'
-                  }`}
+                  className={`flex items-center gap-1 text-[10.5px] ${rule.passed ? 'text-emerald-700' : 'text-slate-500'
+                    }`}
                 >
                   <Check
-                    className={`h-3 w-3 shrink-0 ${
-                      rule.passed ? 'text-emerald-600' : 'text-slate-300'
-                    }`}
+                    className={`h-3 w-3 shrink-0 ${rule.passed ? 'text-emerald-600' : 'text-slate-300'
+                      }`}
                     aria-hidden="true"
                   />
                   <span>{rule.label}</span>

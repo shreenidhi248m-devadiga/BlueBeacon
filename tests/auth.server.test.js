@@ -230,4 +230,102 @@ describe('BlueBeacon authentication & RBAC server', () => {
     });
     expect(newPassLogin.status).toBe(200);
   });
+
+  it('enforces server-side RBAC across dashboard boats, SOS status updates, and analytics', async () => {
+    const fishermanLogin = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: DEFAULT_HEADERS,
+      body: JSON.stringify({
+        email: 'meera@vessel.org',
+        password: 'UpdatedPassword!456',
+      }),
+    });
+    expect(fishermanLogin.status).toBe(200);
+    const fishermanCookie = extractCookie(fishermanLogin.headers.get('set-cookie'));
+
+    // Fisherman can register a vessel and trigger SOS for it
+    const boatRes = await fetch(`${baseUrl}/api/protected/boats`, {
+      method: 'POST',
+      headers: { ...DEFAULT_HEADERS, Cookie: fishermanCookie },
+      body: JSON.stringify({
+        name: 'FV Dawn Runner',
+        registrationId: 'IND-KL-777',
+        region: 'Kochi Offshore Zone',
+      }),
+    });
+    expect(boatRes.status).toBe(201);
+    const boatData = await boatRes.json();
+    expect(boatData.boat.dataOrigin).toBe('live');
+
+    const sosRes = await fetch(`${baseUrl}/api/protected/sos`, {
+      method: 'POST',
+      headers: { ...DEFAULT_HEADERS, Cookie: fishermanCookie },
+      body: JSON.stringify({
+        boatId: boatData.boat.id,
+        reason: 'Engine stalled offshore',
+      }),
+    });
+    expect(sosRes.status).toBe(201);
+    const sosData = await sosRes.json();
+
+    // Fisherman CANNOT update SOS response status or access fleet-wide analytics
+    const forbiddenStatus = await fetch(
+      `${baseUrl}/api/protected/sos/${sosData.alert.id}/status`,
+      {
+        method: 'PATCH',
+        headers: { ...DEFAULT_HEADERS, Cookie: fishermanCookie },
+        body: JSON.stringify({ status: 'Resolved' }),
+      }
+    );
+    expect(forbiddenStatus.status).toBe(403);
+
+    const forbiddenAnalytics = await fetch(`${baseUrl}/api/protected/analytics`, {
+      headers: { Cookie: fishermanCookie },
+    });
+    expect(forbiddenAnalytics.status).toBe(403);
+
+    // Rescue Officer CAN access analytics and update SOS response status
+    const officerLogin = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: DEFAULT_HEADERS,
+      body: JSON.stringify({
+        email: 'vikram@coastwatch.org',
+        password: 'StrongPassword!123',
+      }),
+    });
+    expect(officerLogin.status).toBe(200);
+    const officerCookie = extractCookie(officerLogin.headers.get('set-cookie'));
+
+    const analyticsRes = await fetch(`${baseUrl}/api/protected/analytics?range=30d`, {
+      headers: { Cookie: officerCookie },
+    });
+    expect(analyticsRes.status).toBe(200);
+
+    const updateStatusRes = await fetch(
+      `${baseUrl}/api/protected/sos/${sosData.alert.id}/status`,
+      {
+        method: 'PATCH',
+        headers: { ...DEFAULT_HEADERS, Cookie: officerCookie },
+        body: JSON.stringify({ status: 'Acknowledged', notes: 'Rescue craft alerted' }),
+      }
+    );
+    expect(updateStatusRes.status).toBe(200);
+    const updatedSos = await updateStatusRes.json();
+    expect(updatedSos.alert.status).toBe('Acknowledged');
+
+    // Verify all dashboard page endpoints respond 200 (no 404s)
+    const officerGetEndpoints = [
+      '/api/protected/dashboard?range=7d',
+      '/api/protected/boats',
+      '/api/protected/sos',
+      '/api/protected/analytics?range=7d',
+      '/api/protected/ai-insights',
+      '/api/protected/notifications',
+      '/api/protected/feedback',
+    ];
+    for (const ep of officerGetEndpoints) {
+      const r = await fetch(`${baseUrl}${ep}`, { headers: { Cookie: officerCookie } });
+      expect(r.status, `Expected 200 for ${ep}`).toBe(200);
+    }
+  });
 });

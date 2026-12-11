@@ -25,17 +25,17 @@ export function AuthCard({
 
   const headingCopy = isAuthenticated
     ? {
-        title: 'BlueBeacon Session',
-        accent: 'Active',
-        subtitle: 'Your maritime safety portal session is verified and active.',
-      }
+      title: 'BlueBeacon Session',
+      accent: 'Active',
+      subtitle: 'Your maritime safety portal session is verified and active.',
+    }
     : mode === 'forgot'
-    ? {
+      ? {
         title: 'Account',
         accent: 'Recovery',
         subtitle: 'Verify your identity to restore access to your BlueBeacon account.',
       }
-    : {
+      : {
         title: 'Welcome',
         accent: 'Back',
         subtitle:

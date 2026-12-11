@@ -90,3 +90,8 @@
     animation: none !important;
   }
 }
+
+.bluebeacon-leaflet-marker {
+  background: transparent;
+  border: none;
+}

@@ -36,7 +36,12 @@ async function apiRequest(path, { method = 'GET', body, signal } = {}) {
   }
 
   if (!response.ok) {
-    throw new AuthApiError(data?.message || `Request failed (${response.status}).`, {
+    const fallbackMessage =
+      response.status === 404 && !data?.message
+        ? 'API endpoint not found (404). Restart "npm run dev" so the backend server loads all dashboard routes.'
+        : `Request failed (${response.status}).`;
+
+    throw new AuthApiError(data?.message || fallbackMessage, {
       status: response.status,
       code: data?.error || 'REQUEST_FAILED',
       fieldErrors: data?.fieldErrors || {},
