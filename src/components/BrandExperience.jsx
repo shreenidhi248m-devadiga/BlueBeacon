@@ -5,7 +5,7 @@ export function BrandExperience() {
   return (
     <section
       aria-label="BlueBeacon maritime safety platform overview"
-      className="relative flex w-full flex-col justify-between overflow-hidden bg-gradient-to-br from-[#051226] via-[#092140] to-[#0A365C] px-6 py-8 text-white sm:px-10 sm:py-10 lg:px-12 lg:py-12"
+      className="relative flex w-full flex-col justify-between overflow-hidden bg-gradient-to-br from-[#051226] via-[#092140] to-[#0A365C] px-6 py-6 text-white sm:px-8 sm:py-7 lg:px-9 lg:py-6"
     >
       {/* Subtle nautical coordinate grid & atmospheric radial glow */}
       <div
@@ -40,15 +40,15 @@ export function BrandExperience() {
       </div>
 
       {/* Main Copy + Ocean Radar Visualization */}
-      <div className="relative z-10 my-8 space-y-8 lg:my-auto lg:py-8">
-        <div className="max-w-lg space-y-4">
-          <p className="font-mono text-xs font-medium tracking-widest text-cyan-300/90 uppercase">
+      <div className="relative z-10 my-5 space-y-5 lg:my-auto lg:py-2">
+        <div className="max-w-lg space-y-2.5">
+          <p className="font-mono text-[11px] font-medium tracking-widest text-cyan-300/90 uppercase">
             Smart Marine Safety &amp; Tracking
           </p>
-          <h1 className="font-display text-3xl leading-[1.12] font-bold tracking-tight text-white sm:text-4xl lg:text-[2.65rem]">
+          <h1 className="font-display text-2xl leading-[1.12] font-bold tracking-tight text-white sm:text-3xl lg:text-[2.25rem]">
             Every Signal Matters at Sea.
           </h1>
-          <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
+          <p className="text-sm leading-relaxed text-slate-300">
             Monitor offshore fishing vessel locations, coordinate rapid SOS distress
             responses, and assess maritime weather and corridor risks from one unified
             safety platform.
@@ -58,17 +58,17 @@ export function BrandExperience() {
         {/* Ocean Radar & Navigation Signals Visual */}
         <div
           aria-hidden="true"
-          className="relative mx-auto w-full max-w-md overflow-hidden rounded-2xl border border-white/10 bg-slate-950/35 p-5 shadow-2xl shadow-slate-950/50 backdrop-blur-md"
+          className="relative mx-auto w-full max-w-md overflow-hidden rounded-2xl border border-white/10 bg-slate-950/35 p-3.5 shadow-2xl shadow-slate-950/50 backdrop-blur-md"
         >
-          <div className="mb-3 flex items-center justify-between font-mono text-[11px] text-cyan-200/80">
+          <div className="mb-1.5 flex items-center justify-between font-mono text-[10px] text-cyan-200/80">
             <span>SECTOR 04 // ARABIAN SEA</span>
             <span>RANGE 36 NM</span>
           </div>
 
-          <div className="relative flex items-center justify-center py-2">
+          <div className="relative flex items-center justify-center py-1">
             <svg
               viewBox="0 0 360 220"
-              className="h-48 w-full sm:h-52"
+              className="h-36 w-full sm:h-40"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
             >
@@ -179,7 +179,7 @@ export function BrandExperience() {
       </div>
 
       {/* Bottom Trust & Security Highlights */}
-      <div className="relative z-10 grid grid-cols-1 gap-3 border-t border-white/10 pt-6 sm:grid-cols-3">
+      <div className="relative z-10 grid grid-cols-1 gap-3 border-t border-white/10 pt-3.5 sm:grid-cols-3">
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/8 text-cyan-300">
             <Navigation className="h-4 w-4" aria-hidden="true" />

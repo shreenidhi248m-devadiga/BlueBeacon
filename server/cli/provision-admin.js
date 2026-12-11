@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 /**
- * Server-side CLI for provisioning BlueBeacon Administrator accounts
+ * Server-side CLI for provisioning BlueBeacon accounts
  * or approving pending Rescue / Monitoring Officer registrations.
  *
  * Usage:
  *   node server/cli/provision-admin.js create-admin --email admin@bluebeacon.org --name "Harbor Master" --password "Strong!Password123"
+ *   node server/cli/provision-admin.js create-user --role fisherman --email captain@vessel.org --name "Capt. Aarav" --password "Strong!Password123" --vessel "FV Sea Horizon" --reg "IND-KA-4492"
+ *   node server/cli/provision-admin.js create-user --role officer --email officer@bluebeacon.org --name "Officer Maya" --password "Strong!Password123"
  *   node server/cli/provision-admin.js approve-officer --email officer@bluebeacon.org
  */
-import { ACCOUNT_STATUS, CONFIG } from '../config.js';
+import { ACCOUNT_STATUS, CONFIG, ROLES } from '../config.js';
 import { createUserStore } from '../store/userStore.js';
 import { validateEmail, validateFullName, validatePasswordStrength } from '../utils/validators.js';
 
@@ -52,6 +54,38 @@ async function main() {
     return;
   }
 
+  if (command === 'create-user') {
+    const role = flags.role;
+    if (!Object.values(ROLES).includes(role)) {
+      console.error(`--role must be one of: ${Object.values(ROLES).join(', ')}`);
+      process.exit(1);
+    }
+
+    const emailErr = validateEmail(flags.email);
+    const nameErr = validateFullName(flags.name);
+    const passErr = validatePasswordStrength(flags.password);
+
+    if (emailErr || nameErr || passErr) {
+      console.error('Validation failed:');
+      if (nameErr) console.error(`  --name: ${nameErr}`);
+      if (emailErr) console.error(`  --email: ${emailErr}`);
+      if (passErr) console.error(`  --password: ${passErr}`);
+      process.exit(1);
+    }
+
+    const created = await store.provisionUserWithRole({
+      fullName: flags.name,
+      email: flags.email,
+      password: flags.password,
+      role,
+      status: ACCOUNT_STATUS.ACTIVE,
+      vesselName: flags.vessel || null,
+      vesselRegistration: flags.reg || null,
+    });
+    console.info(`User provisioned: ${created.email} (role: ${created.role}, status: ${created.status})`);
+    return;
+  }
+
   if (command === 'approve-officer') {
     const emailErr = validateEmail(flags.email);
     if (emailErr) {
@@ -75,6 +109,7 @@ async function main() {
   console.info(`BlueBeacon Server Provisioning CLI
 Commands:
   create-admin --name "<Full Name>" --email <email> --password "<StrongPassword>"
+  create-user  --role <fisherman|officer|admin> --name "<Full Name>" --email <email> --password "<StrongPassword>" [--vessel "<Name>" --reg "<ID>"]
   approve-officer --email <officer-email>
 `);
 }

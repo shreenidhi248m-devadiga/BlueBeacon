@@ -32,16 +32,16 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-slate-100 lg:flex lg:items-center lg:justify-center lg:p-6">
-      <main className="grid min-h-screen w-full grid-cols-1 overflow-hidden bg-white lg:min-h-[760px] lg:max-w-[1220px] lg:grid-cols-12 lg:rounded-3xl lg:border lg:border-slate-200/80 lg:shadow-2xl lg:shadow-slate-900/10">
+    <div className="min-h-screen bg-slate-100 lg:flex lg:h-screen lg:items-center lg:justify-center lg:overflow-hidden lg:p-4">
+      <main className="grid min-h-screen w-full grid-cols-1 overflow-hidden bg-white lg:h-full lg:max-h-[820px] lg:min-h-0 lg:max-w-[1200px] lg:grid-cols-12 lg:rounded-3xl lg:border lg:border-slate-200/80 lg:shadow-2xl lg:shadow-slate-900/10">
         {/* Left Section — Brand Experience */}
-        <div className="lg:col-span-6 flex">
+        <div className="flex min-h-0 lg:col-span-6">
           <BrandExperience />
         </div>
 
         {/* Right Section — Authentication Form */}
-        <div className="lg:col-span-6 flex">
-          <div className="flex w-full flex-col justify-between">
+        <div className="flex min-h-0 lg:col-span-6">
+          <div className="flex min-h-0 w-full flex-col justify-between lg:overflow-y-auto">
             <AuthCard
               user={user}
               isCheckingSession={isCheckingSession}

@@ -107,10 +107,10 @@ export function SignInForm({ onSuccess, onForgotPassword }) {
         }
       />
 
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between pt-0.5">
         <label
           htmlFor="signin-remember"
-          className="inline-flex cursor-pointer items-center gap-2.5 text-sm text-slate-600 select-none"
+          className="inline-flex cursor-pointer items-center gap-2.5 text-[13px] text-slate-600 select-none"
         >
           <input
             id="signin-remember"
@@ -118,16 +118,17 @@ export function SignInForm({ onSuccess, onForgotPassword }) {
             checked={formData.rememberMe}
             onChange={handleChange('rememberMe')}
             disabled={isSubmitting}
-            className="h-4 w-4 rounded border-slate-300 text-sky-600 transition focus:ring-2 focus:ring-sky-600 focus:ring-offset-1"
+            className="h-4 w-4 rounded border-slate-300 text-sky-600 accent-sky-700 transition focus:ring-2 focus:ring-sky-600 focus:ring-offset-1"
           />
           <span>Remember me for 14 days</span>
         </label>
+        <span className="font-mono text-[11px] text-slate-400">TLS 1.3</span>
       </div>
 
       <button
         type="submit"
         disabled={isSubmitting}
-        className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#072142] to-[#0369A1] px-4 py-3 text-sm font-semibold text-white shadow-md shadow-sky-900/15 transition-all duration-150 hover:from-[#0A2B54] hover:to-[#0284C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
+        className="group relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-[#051B38] via-[#073B6B] to-[#0284C7] px-4 py-3 text-[15px] font-semibold text-white shadow-[0_10px_24px_-6px_rgba(3,105,161,0.45)] transition-all duration-200 hover:-translate-y-[1px] hover:from-[#07244A] hover:via-[#08457D] hover:to-[#0396DE] hover:shadow-[0_14px_28px_-6px_rgba(2,132,199,0.5)] active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0"
       >
         {isSubmitting ? (
           <>

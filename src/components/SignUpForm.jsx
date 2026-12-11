@@ -23,15 +23,13 @@ const PUBLIC_ROLES = [
   {
     id: 'fisherman',
     title: 'Fisherman / Boat Owner',
-    subtitle: 'Vessel telemetry, last location & SOS alerts',
-    badge: 'Instant Access',
+    badge: 'Instant access',
     icon: Anchor,
   },
   {
     id: 'officer',
     title: 'Rescue / Monitoring Officer',
-    subtitle: 'Monitor fleet & manage emergency dispatch',
-    badge: 'Requires Admin Approval',
+    badge: 'Requires admin approval',
     icon: LifeBuoy,
   },
 ];
@@ -162,49 +160,57 @@ export function SignUpForm({ onSuccess, onOpenLegal, onSwitchToSignIn }) {
       {submitError && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50/90 p-3.5 text-sm text-rose-800"
+          className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50/90 p-3 text-xs text-rose-800"
         >
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
           <p className="leading-snug">{submitError}</p>
         </div>
       )}
 
-      <FormInput
-        id="signup-fullname"
-        name="fullName"
-        label="Full Name"
-        value={formData.fullName}
-        onChange={handleChange('fullName')}
-        placeholder="Capt. Aarav Menon"
-        autoComplete="name"
-        icon={User}
-        error={fieldErrors.fullName}
-        required
-        disabled={isSubmitting}
-      />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <FormInput
+          id="signup-fullname"
+          name="fullName"
+          label="Full Name"
+          value={formData.fullName}
+          onChange={handleChange('fullName')}
+          placeholder="Capt. Aarav Menon"
+          autoComplete="name"
+          icon={User}
+          error={fieldErrors.fullName}
+          required
+          disabled={isSubmitting}
+        />
 
-      <FormInput
-        id="signup-email"
-        name="email"
-        type="email"
-        label="Email Address"
-        value={formData.email}
-        onChange={handleChange('email')}
-        placeholder="name@vessel-or-agency.org"
-        autoComplete="email"
-        icon={Mail}
-        error={fieldErrors.email}
-        required
-        disabled={isSubmitting}
-      />
+        <FormInput
+          id="signup-email"
+          name="email"
+          type="email"
+          label="Email Address"
+          value={formData.email}
+          onChange={handleChange('email')}
+          placeholder="name@vessel.org"
+          autoComplete="email"
+          icon={Mail}
+          error={fieldErrors.email}
+          required
+          disabled={isSubmitting}
+        />
+      </div>
 
       {/* Role Selection — Public Roles Only */}
       <fieldset className="space-y-2">
-        <legend className="text-sm font-medium text-slate-700">
-          Account Role <span className="text-sky-600">*</span>
-        </legend>
+        <div className="flex items-center justify-between gap-2">
+          <legend className="text-[13px] font-medium text-slate-700">
+            Account Role <span className="text-sky-600">*</span>
+          </legend>
+          <span className="inline-flex items-center gap-1 text-xs text-slate-400">
+            <Info className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>Admin roles are server-provisioned</span>
+          </span>
+        </div>
 
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {PUBLIC_ROLES.map((roleOption) => {
             const Icon = roleOption.icon;
             const selected = formData.role === roleOption.id;
@@ -216,54 +222,40 @@ export function SignUpForm({ onSuccess, onOpenLegal, onSwitchToSignIn }) {
                 aria-checked={selected}
                 disabled={isSubmitting}
                 onClick={() => handleRoleSelect(roleOption.id)}
-                className={`flex flex-col items-start rounded-xl border p-3 text-left transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-1 ${
+                className={`flex flex-col justify-center rounded-xl border px-3.5 py-2.5 text-left shadow-xs transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-1 ${
                   selected
-                    ? 'border-sky-600 bg-sky-50/60 ring-2 ring-sky-500/15'
+                    ? 'border-sky-600 bg-sky-50/75 ring-2 ring-sky-500/15'
                     : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60'
                 }`}
               >
-                <div className="flex w-full items-center justify-between gap-2">
-                  <div
-                    className={`flex h-7 w-7 items-center justify-center rounded-lg ${
-                      selected
-                        ? 'bg-sky-600 text-white'
-                        : 'bg-slate-100 text-slate-600'
+                <div className="flex items-center gap-2">
+                  <Icon
+                    className={`h-4 w-4 shrink-0 ${
+                      selected ? 'text-sky-600' : 'text-slate-500'
                     }`}
-                  >
-                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                  </div>
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                      roleOption.id === 'officer'
-                        ? 'bg-amber-100 text-amber-800'
-                        : 'bg-emerald-100 text-emerald-800'
-                    }`}
-                  >
-                    {roleOption.badge}
+                    aria-hidden="true"
+                  />
+                  <span className="text-[13px] font-semibold text-slate-900">
+                    {roleOption.title}
                   </span>
                 </div>
-                <p className="mt-2 text-xs font-semibold text-slate-900">
-                  {roleOption.title}
-                </p>
-                <p className="mt-0.5 text-[11px] leading-snug text-slate-500">
-                  {roleOption.subtitle}
-                </p>
+                <span
+                  className={`mt-1 pl-6 text-xs font-medium ${
+                    roleOption.id === 'officer'
+                      ? 'text-amber-700'
+                      : 'text-emerald-700'
+                  }`}
+                >
+                  {roleOption.badge}
+                </span>
               </button>
             );
           })}
         </div>
-
-        <p className="flex items-start gap-1.5 text-[11px] text-slate-500">
-          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
-          <span>
-            Administrator accounts are provisioned securely server-side and cannot be
-            self-assigned during public registration.
-          </span>
-        </p>
       </fieldset>
 
       {formData.role === 'fisherman' && (
-        <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <FormInput
             id="signup-vessel-name"
             name="vesselName"
@@ -288,26 +280,43 @@ export function SignUpForm({ onSuccess, onOpenLegal, onSwitchToSignIn }) {
         </div>
       )}
 
-      <div className="space-y-2">
-        <FormInput
-          id="signup-password"
-          name="password"
-          type="password"
-          label="Create Password"
-          value={formData.password}
-          onChange={handleChange('password')}
-          placeholder="Minimum 10 characters"
-          autoComplete="new-password"
-          icon={Lock}
-          error={fieldErrors.password}
-          required
-          disabled={isSubmitting}
-        />
+      <div className="space-y-2.5">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <FormInput
+            id="signup-password"
+            name="password"
+            type="password"
+            label="Create Password"
+            value={formData.password}
+            onChange={handleChange('password')}
+            placeholder="Min. 10 chars"
+            autoComplete="new-password"
+            icon={Lock}
+            error={fieldErrors.password}
+            required
+            disabled={isSubmitting}
+          />
+
+          <FormInput
+            id="signup-confirm-password"
+            name="confirmPassword"
+            type="password"
+            label="Confirm Password"
+            value={formData.confirmPassword}
+            onChange={handleChange('confirmPassword')}
+            placeholder="Re-enter password"
+            autoComplete="new-password"
+            icon={Lock}
+            error={fieldErrors.confirmPassword}
+            required
+            disabled={isSubmitting}
+          />
+        </div>
 
         {/* Password Strength Indicator */}
         {formData.password.length > 0 && (
-          <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 p-3">
-            <div className="mb-2 flex items-center justify-between text-xs">
+          <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 p-2.5">
+            <div className="mb-1.5 flex items-center justify-between text-xs">
               <span className="font-medium text-slate-600">Password strength</span>
               <span
                 className={`font-semibold ${
@@ -321,11 +330,11 @@ export function SignUpForm({ onSuccess, onOpenLegal, onSwitchToSignIn }) {
                 {passwordStrength.label}
               </span>
             </div>
-            <div className="mb-2.5 grid grid-cols-5 gap-1" aria-hidden="true">
+            <div className="mb-2 grid grid-cols-5 gap-1.5" aria-hidden="true">
               {passwordStrength.rules.map((rule, index) => (
                 <div
                   key={rule.id}
-                  className={`h-1.5 rounded-full transition-colors ${
+                  className={`h-1 rounded-full transition-colors ${
                     index < passwordStrength.passedCount
                       ? passwordStrength.isStrong
                         ? 'bg-emerald-500'
@@ -337,11 +346,11 @@ export function SignUpForm({ onSuccess, onOpenLegal, onSwitchToSignIn }) {
                 />
               ))}
             </div>
-            <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+            <ul className="grid grid-cols-2 gap-x-3 gap-y-1 sm:grid-cols-3">
               {passwordStrength.rules.map((rule) => (
                 <li
                   key={rule.id}
-                  className={`flex items-center gap-1.5 text-[11px] ${
+                  className={`flex items-center gap-1 text-[10.5px] ${
                     rule.passed ? 'text-emerald-700' : 'text-slate-500'
                   }`}
                 >
@@ -359,25 +368,10 @@ export function SignUpForm({ onSuccess, onOpenLegal, onSwitchToSignIn }) {
         )}
       </div>
 
-      <FormInput
-        id="signup-confirm-password"
-        name="confirmPassword"
-        type="password"
-        label="Confirm Password"
-        value={formData.confirmPassword}
-        onChange={handleChange('confirmPassword')}
-        placeholder="Re-enter your password"
-        autoComplete="new-password"
-        icon={Lock}
-        error={fieldErrors.confirmPassword}
-        required
-        disabled={isSubmitting}
-      />
-
       <div className="space-y-1">
         <label
           htmlFor="signup-terms"
-          className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-slate-600 select-none"
+          className="flex cursor-pointer items-center gap-2 text-[13px] text-slate-600 select-none"
         >
           <input
             id="signup-terms"
@@ -387,10 +381,10 @@ export function SignUpForm({ onSuccess, onOpenLegal, onSwitchToSignIn }) {
             disabled={isSubmitting}
             aria-invalid={Boolean(fieldErrors.acceptedTerms)}
             aria-describedby={fieldErrors.acceptedTerms ? 'signup-terms-error' : undefined}
-            className="mt-0.5 h-4 w-4 rounded border-slate-300 text-sky-600 focus:ring-2 focus:ring-sky-600 focus:ring-offset-1"
+            className="h-4 w-4 rounded border-slate-300 text-sky-600 focus:ring-2 focus:ring-sky-600 focus:ring-offset-1"
           />
           <span>
-            I agree to the BlueBeacon{' '}
+            I agree to the{' '}
             <button
               type="button"
               onClick={() => onOpenLegal('terms')}
@@ -419,7 +413,7 @@ export function SignUpForm({ onSuccess, onOpenLegal, onSwitchToSignIn }) {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#072142] to-[#0369A1] px-4 py-3 text-sm font-semibold text-white shadow-md shadow-sky-900/15 transition-all duration-150 hover:from-[#0A2B54] hover:to-[#0284C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#072142] to-[#0369A1] px-4 py-3 text-[15px] font-semibold text-white shadow-md shadow-sky-900/15 transition-all duration-150 hover:from-[#0A2B54] hover:to-[#0284C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
       >
         {isSubmitting ? (
           <>
