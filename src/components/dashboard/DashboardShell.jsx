@@ -90,7 +90,7 @@ export function DashboardShell({
   const sections = ['Operations', 'Intelligence', 'System'];
 
   const SidebarContent = (
-    <div className="flex h-full flex-col bg-[#06162E] text-slate-200">
+    <div className="flex h-full flex-col bg-gradient-to-b from-[#041226] via-[#061A38] to-[#07264D] text-slate-200">
       {/* Sidebar Brand Header */}
       <div className="flex h-16 items-center justify-between border-b border-white/10 px-5">
         <BlueBeaconLogo variant="light" />
@@ -105,7 +105,7 @@ export function DashboardShell({
       </div>
 
       {/* Role Context Chip */}
-      <div className="border-b border-white/10 px-5 py-3">
+      <div className="border-b border-white/10 bg-white/[0.02] px-5 py-3">
         <p className="text-[10px] font-semibold tracking-wider text-cyan-300/80 uppercase">
           Access Role
         </p>
@@ -134,7 +134,7 @@ export function DashboardShell({
                     className={({ isActive }) =>
                       `group flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${
                         isActive
-                          ? 'bg-cyan-500/15 text-white ring-1 ring-cyan-400/30'
+                          ? 'bg-gradient-to-r from-cyan-500/20 to-sky-500/10 text-white shadow-sm shadow-cyan-950/30 ring-1 ring-cyan-400/35'
                           : 'text-slate-300 hover:bg-white/8 hover:text-white'
                       }`
                     }
@@ -182,7 +182,7 @@ export function DashboardShell({
   );
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900">
+    <div className="flex min-h-screen bg-gradient-to-br from-slate-50 via-sky-50/35 to-cyan-50/25 text-slate-900">
       {/* Desktop Persistent Sidebar */}
       <aside className="hidden w-64 shrink-0 lg:sticky lg:top-0 lg:block lg:h-screen">
         {SidebarContent}

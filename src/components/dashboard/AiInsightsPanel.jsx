@@ -1,5 +1,193 @@
-import { BrainCircuit, Clock, AlertCircle, ShieldAlert } from 'lucide-react';
+import { useState } from 'react';
+import {
+  BrainCircuit,
+  Clock,
+  AlertCircle,
+  ShieldAlert,
+  ChevronDown,
+  TrendingUp,
+  TrendingDown,
+} from 'lucide-react';
 import { StatusBadge } from './ui/StatusBadge';
+
+function getScoreTheme(riskLevel = '') {
+  const level = riskLevel.toLowerCase();
+  if (level === 'critical' || level === 'high') {
+    return {
+      bar: 'from-rose-500 to-orange-500',
+      box: 'border-rose-200/80 bg-gradient-to-br from-rose-50/80 to-orange-50/40',
+      scoreText: 'text-rose-700',
+    };
+  }
+  if (level === 'elevated' || level === 'watch') {
+    return {
+      bar: 'from-amber-500 to-orange-400',
+      box: 'border-amber-200/80 bg-gradient-to-br from-amber-50/80 to-sky-50/30',
+      scoreText: 'text-amber-700',
+    };
+  }
+  return {
+    bar: 'from-sky-500 to-cyan-400',
+    box: 'border-sky-200/80 bg-gradient-to-br from-sky-50/80 to-cyan-50/40',
+    scoreText: 'text-sky-700',
+  };
+}
+
+function AssessmentCard({ item, showAll }) {
+  const [showLimitations, setShowLimitations] = useState(showAll);
+  const theme = getScoreTheme(item.riskLevel);
+  const factors = showAll
+    ? item.contributingFactors
+    : item.contributingFactors.slice(0, 3);
+
+  return (
+    <article className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 p-5 shadow-sm shadow-sky-950/[0.04] transition-all duration-200 hover:border-sky-300/80 hover:shadow-md">
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#072B53] via-sky-500 to-cyan-400"
+      />
+
+      <div
+        className={`pt-0.5 ${
+          showAll ? 'space-y-4' : 'grid grid-cols-1 gap-6 lg:grid-cols-12'
+        }`}
+      >
+        {/* Left / Top Summary Column */}
+        <div className={showAll ? 'space-y-3.5' : 'flex flex-col justify-between space-y-3.5 lg:col-span-5'}>
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h4 className="font-display text-base font-bold text-slate-900">
+                {item.region}
+              </h4>
+              <p className="mt-0.5 text-xs text-slate-500">{item.timeHorizon}</p>
+            </div>
+            <StatusBadge value={item.riskLevel} size="sm" />
+          </div>
+
+          {/* Visual Risk Score Meter */}
+          <div className={`rounded-xl border p-3 ${theme.box}`}>
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+                Risk Score
+              </span>
+              <div className="flex items-baseline gap-1">
+                <span className={`font-display text-2xl font-bold ${theme.scoreText}`}>
+                  {item.score}
+                </span>
+                <span className="font-mono text-xs text-slate-400">/100</span>
+              </div>
+            </div>
+            <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/90 ring-1 ring-slate-200/70">
+              <div
+                className={`h-full rounded-full bg-gradient-to-r ${theme.bar}`}
+                style={{ width: `${Math.min(100, Math.max(0, item.score))}%` }}
+              />
+            </div>
+          </div>
+
+          <p className="text-[13px] leading-relaxed text-slate-600">
+            {item.plainLanguageExplanation}
+          </p>
+        </div>
+
+        {/* Right / Bottom Factors & Footer Column */}
+        <div
+          className={
+            showAll
+              ? 'space-y-4'
+              : 'flex flex-col justify-between space-y-4 lg:col-span-7 lg:border-l lg:border-slate-100 lg:pl-6'
+          }
+        >
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between">
+              <p className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+                Key Risk Drivers
+              </p>
+              {!showAll && item.contributingFactors.length > 3 && (
+                <span className="text-[11px] text-slate-400">
+                  Top 3 of {item.contributingFactors.length}
+                </span>
+              )}
+            </div>
+
+            <div className="space-y-2.5">
+              {factors.map((factor) => {
+                const mitigates = factor.direction === 'mitigates';
+                return (
+                  <div
+                    key={factor.factor}
+                    className="rounded-xl border border-slate-100 bg-slate-50/60 px-3 py-2"
+                  >
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-medium text-slate-800">{factor.factor}</span>
+                      <span
+                        className={`inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 font-mono text-[11px] font-semibold ${
+                          mitigates
+                            ? 'bg-emerald-50 text-emerald-700'
+                            : 'bg-sky-50 text-sky-700'
+                        }`}
+                      >
+                        {mitigates ? (
+                          <TrendingDown className="h-3 w-3" aria-hidden="true" />
+                        ) : (
+                          <TrendingUp className="h-3 w-3" aria-hidden="true" />
+                        )}
+                        {mitigates ? `-${factor.impactPct}%` : `+${factor.impactPct}%`}
+                      </span>
+                    </div>
+                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200/70">
+                      <div
+                        className={`h-full rounded-full bg-gradient-to-r ${
+                          mitigates
+                            ? 'from-emerald-500 to-teal-400'
+                            : 'from-sky-600 to-cyan-400'
+                        }`}
+                        style={{ width: `${Math.min(100, factor.impactPct * 2)}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="border-t border-slate-100 pt-3 text-xs text-slate-500">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5">
+                <Clock className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                <span>{item.dataFreshness}</span>
+              </span>
+
+              <button
+                type="button"
+                onClick={() => setShowLimitations((prev) => !prev)}
+                aria-expanded={showLimitations}
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 transition-colors hover:border-sky-300 hover:bg-sky-50 hover:text-sky-800"
+              >
+                <AlertCircle className="h-3 w-3 text-slate-400" aria-hidden="true" />
+                <span>Limitations ({item.limitations.length})</span>
+                <ChevronDown
+                  className={`h-3 w-3 transition-transform duration-150 ${
+                    showLimitations ? 'rotate-180' : ''
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+            </div>
+
+            {showLimitations && (
+              <ul className="mt-2.5 list-disc space-y-1 rounded-xl border border-slate-100 bg-slate-50/70 py-2 pr-3 pl-7 text-[11px] text-slate-500">
+                {item.limitations.map((lim) => (
+                  <li key={lim}>{lim}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
 
 export function AiInsightsPanel({ aiInsights, showAll = false }) {
   if (!aiInsights || !aiInsights.assessments?.length) return null;
@@ -7,10 +195,10 @@ export function AiInsightsPanel({ aiInsights, showAll = false }) {
   const list = showAll ? aiInsights.assessments : [aiInsights.assessments[0]];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#072B53] text-cyan-300">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#072B53] to-[#0369A1] text-cyan-200 shadow-xs">
             <BrainCircuit className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
@@ -29,86 +217,15 @@ export function AiInsightsPanel({ aiInsights, showAll = false }) {
       {/* Explicit Decision-Support Disclaimer */}
       <div
         role="note"
-        className="flex items-start gap-2.5 rounded-xl border border-amber-200/80 bg-amber-50/70 px-3.5 py-2.5 text-xs text-amber-950"
+        className="flex items-center gap-2.5 rounded-xl border border-amber-200/80 bg-gradient-to-r from-amber-50/85 to-white px-3.5 py-2 text-xs text-amber-950"
       >
-        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
-        <p className="leading-relaxed">{aiInsights.disclaimer}</p>
+        <ShieldAlert className="h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+        <p className="leading-snug">{aiInsights.disclaimer}</p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className={`grid grid-cols-1 gap-4 ${showAll ? 'lg:grid-cols-2' : ''}`}>
         {list.map((item) => (
-          <article
-            key={item.id}
-            className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs"
-          >
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-3">
-                <div>
-                  <p className="text-xs font-semibold text-sky-700">{item.region}</p>
-                  <p className="mt-0.5 text-xs text-slate-500">{item.timeHorizon}</p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs font-semibold text-slate-700">
-                    Score {item.score}/100
-                  </span>
-                  <StatusBadge value={item.riskLevel} size="xs" />
-                </div>
-              </div>
-
-              <div>
-                <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
-                  Plain-Language Explanation
-                </p>
-                <p className="mt-1 text-sm leading-relaxed text-slate-700">
-                  {item.plainLanguageExplanation}
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
-                  Contributing Factors
-                </p>
-                <div className="space-y-2">
-                  {item.contributingFactors.map((factor) => (
-                    <div key={factor.factor} className="space-y-1">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-medium text-slate-700">{factor.factor}</span>
-                        <span className="font-mono text-slate-500">
-                          {factor.impactPct}% ({factor.direction === 'mitigates' ? 'reduces risk' : 'adds risk'})
-                        </span>
-                      </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-                        <div
-                          className={`h-full rounded-full ${
-                            factor.direction === 'mitigates' ? 'bg-emerald-500' : 'bg-sky-600'
-                          }`}
-                          style={{ width: `${Math.min(100, factor.impactPct * 2)}%` }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-4 space-y-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
-              <div className="flex items-center gap-1.5">
-                <Clock className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                <span>{item.dataFreshness}</span>
-              </div>
-              <div className="space-y-1">
-                <p className="flex items-center gap-1.5 font-semibold text-slate-600">
-                  <AlertCircle className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                  Model Limitations
-                </p>
-                <ul className="list-disc space-y-0.5 pl-5 text-[11px] text-slate-500">
-                  {item.limitations.map((lim) => (
-                    <li key={lim}>{lim}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </article>
+          <AssessmentCard key={item.id} item={item} showAll={showAll} />
         ))}
       </div>
     </div>
