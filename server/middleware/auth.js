@@ -30,13 +30,47 @@ export function attachSecurityHeaders(req, res, next) {
   next();
 }
 
+function isLocalDevHost(hostname) {
+  if (!hostname) return false;
+  if (hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]' || hostname === '::1') {
+    return true;
+  }
+  if (/^192\.168\.\d{1,3}\.\d{1,3}$/.test(hostname) || /^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(hostname)) {
+    return true;
+  }
+  const match172 = hostname.match(/^172\.(\d{1,3})\.\d{1,3}\.\d{1,3}$/);
+  if (match172) {
+    const secondOctet = Number(match172[1]);
+    return secondOctet >= 16 && secondOctet <= 31;
+  }
+  return false;
+}
+
+function isAllowedOrigin(origin, req) {
+  if (CONFIG.ALLOWED_ORIGINS.has(origin)) {
+    return true;
+  }
+  try {
+    const parsed = new URL(origin);
+    if (req.headers.host && parsed.host === req.headers.host) {
+      return true;
+    }
+    if (!CONFIG.IS_PRODUCTION && (parsed.protocol === 'http:' || parsed.protocol === 'https:')) {
+      return isLocalDevHost(parsed.hostname);
+    }
+  } catch {
+    return false;
+  }
+  return false;
+}
+
 export function verifyCsrfAndOrigin(req, res, next) {
   if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') {
     return next();
   }
 
   const origin = req.headers.origin;
-  if (origin && !CONFIG.ALLOWED_ORIGINS.has(origin)) {
+  if (origin && !isAllowedOrigin(origin, req)) {
     return res.status(403).json({
       error: 'ORIGIN_FORBIDDEN',
       message: 'Cross-origin state-changing request rejected.',
