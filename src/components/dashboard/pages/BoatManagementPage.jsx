@@ -1,14 +1,32 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Plus, Ship, Loader2, X, BatteryCharging, Signal } from 'lucide-react';
+import {
+  Plus,
+  Ship,
+  Loader2,
+  X,
+  BatteryCharging,
+  Signal,
+  RefreshCw,
+  Anchor,
+} from 'lucide-react';
 import { dashboardClient } from '../../../services/dashboardClient';
 import { StatusBadge } from '../ui/StatusBadge';
 import { DemoBanner } from '../ui/DemoBanner';
 import { EmptyState } from '../ui/EmptyState';
 import { formatCoordinates, formatDateTime } from '../ui/formatters';
 
+const COMM_TABS = [
+  { id: 'All', dot: 'bg-cyan-500' },
+  { id: 'Online', dot: 'bg-emerald-500' },
+  { id: 'Delayed', dot: 'bg-amber-500' },
+  { id: 'Alerting', dot: 'bg-rose-500' },
+];
+
 export function BoatManagementPage({ user, searchQuery }) {
   const [boats, setBoats] = useState([]);
+  const [commFilter, setCommFilter] = useState('All');
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [formState, setFormState] = useState({
@@ -26,8 +44,9 @@ export function BoatManagementPage({ user, searchQuery }) {
 
   const canRegisterBoat = user.role === 'fisherman' || user.role === 'admin';
 
-  const loadBoats = useCallback(async () => {
-    setLoading(true);
+  const loadBoats = useCallback(async (silent = false) => {
+    if (silent) setRefreshing(true);
+    else setLoading(true);
     setError('');
     try {
       const res = await dashboardClient.getBoats();
@@ -36,11 +55,12 @@ export function BoatManagementPage({ user, searchQuery }) {
       setError(err.message || 'Unable to load boat registry.');
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   }, []);
 
   useEffect(() => {
-    loadBoats();
+    loadBoats(false);
   }, [loadBoats]);
 
   async function handleRegisterSubmit(event) {
@@ -61,7 +81,7 @@ export function BoatManagementPage({ user, searchQuery }) {
       setToast(res.message);
       setModalOpen(false);
       setFormState((prev) => ({ ...prev, name: '', registrationId: '' }));
-      await loadBoats();
+      await loadBoats(true);
     } catch (err) {
       setFormError(err.message || 'Failed to register boat.');
     } finally {
@@ -70,46 +90,142 @@ export function BoatManagementPage({ user, searchQuery }) {
   }
 
   const normalized = searchQuery.trim().toLowerCase();
-  const filteredBoats = boats.filter(
-    (b) =>
+  const filteredBoats = boats.filter((b) => {
+    const matchesComm = commFilter === 'All' || b.commStatus === commFilter;
+    const matchesSearch =
       !normalized ||
       b.id.toLowerCase().includes(normalized) ||
       b.name.toLowerCase().includes(normalized) ||
       b.registrationId.toLowerCase().includes(normalized) ||
-      b.region.toLowerCase().includes(normalized)
-  );
+      b.region.toLowerCase().includes(normalized);
+    return matchesComm && matchesSearch;
+  });
+
+  const statusCounts = {
+    All: boats.length,
+    Online: boats.filter((b) => b.commStatus === 'Online').length,
+    Delayed: boats.filter((b) => b.commStatus === 'Delayed').length,
+    Alerting: boats.filter((b) => b.commStatus === 'Alerting').length,
+  };
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-        <div>
-          <h1 className="font-display text-2xl font-bold text-slate-900">
-            Boat Management
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Registered vessels, AIS transponder hardware health, and signal diagnostics.
-          </p>
-        </div>
+      {/* Maritime Fleet Registry Hero Header */}
+      <section
+        aria-label="Boat Management header"
+        className="relative overflow-hidden rounded-2xl border border-[#0D3B6E]/60 bg-gradient-to-br from-[#051833] via-[#092C5C] to-[#0369A1] p-6 text-white shadow-lg shadow-sky-950/15"
+      >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 240 240"
+          fill="none"
+          className="pointer-events-none absolute -top-14 -right-10 h-60 w-60 text-cyan-300 opacity-[0.09]"
+        >
+          <circle cx="120" cy="120" r="96" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 6" />
+          <circle cx="120" cy="120" r="64" stroke="currentColor" strokeWidth="1" />
+          <circle cx="120" cy="120" r="32" stroke="currentColor" strokeWidth="1" />
+        </svg>
 
-        {canRegisterBoat && (
-          <button
-            type="button"
-            onClick={() => setModalOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#072B53] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#0A3A70]"
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            <span>Register Vessel</span>
-          </button>
-        )}
-      </div>
+        <div className="relative z-10 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-2 rounded-full border border-cyan-400/25 bg-white/10 px-3 py-1 text-[11px] font-semibold tracking-wider text-cyan-200 uppercase backdrop-blur-xs">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-cyan-400" aria-hidden="true" />
+                <span>Fleet &amp; Transponder Registry</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-sky-100">
+                <Anchor className="h-3 w-3 text-cyan-300" aria-hidden="true" />
+                <span>{boats.length} Vessels Registered</span>
+              </span>
+            </div>
+
+            <h1 className="font-display text-2xl font-bold tracking-tight text-white sm:text-[1.8rem]">
+              Boat{' '}
+              <span className="bg-gradient-to-r from-cyan-300 to-sky-200 bg-clip-text text-transparent">
+                Management
+              </span>
+            </h1>
+            <p className="text-sm text-sky-100/85">
+              Registered vessels, AIS transponder hardware health, and signal diagnostics.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => loadBoats(true)}
+              disabled={refreshing}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-xs transition-colors hover:bg-white/20 disabled:opacity-60"
+            >
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin text-cyan-300' : ''}`}
+                aria-hidden="true"
+              />
+              <span>Refresh</span>
+            </button>
+
+            {canRegisterBoat && (
+              <button
+                type="button"
+                onClick={() => setModalOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-sky-500 px-4 py-2 text-xs font-semibold text-slate-950 shadow-md shadow-cyan-950/25 ring-1 ring-cyan-300/50 transition-all hover:-translate-y-0.5 hover:from-cyan-400 hover:to-sky-400"
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                <span>Register Vessel</span>
+              </button>
+            )}
+          </div>
+        </div>
+      </section>
 
       {toast && (
-        <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-900">
-          {toast}
+        <div
+          role="status"
+          className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-900"
+        >
+          <span>{toast}</span>
+          <button type="button" onClick={() => setToast('')} className="font-semibold underline">
+            Dismiss
+          </button>
         </div>
       )}
 
       <DemoBanner />
+
+      {/* Communication Status Filter Tabs */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
+          {COMM_TABS.map((tab) => {
+            const active = commFilter === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setCommFilter(tab.id)}
+                className={`inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all ${
+                  active
+                    ? 'border-[#072B53] bg-[#072B53] text-white shadow-xs'
+                    : 'border-slate-200/90 bg-white text-slate-600 hover:border-sky-300 hover:bg-sky-50/60 hover:text-slate-900'
+                }`}
+              >
+                <span className={`h-1.5 w-1.5 rounded-full ${tab.dot}`} aria-hidden="true" />
+                <span>{tab.id}</span>
+                <span
+                  className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] ${
+                    active ? 'bg-white/15 text-cyan-200' : 'bg-slate-100 text-slate-500'
+                  }`}
+                >
+                  {statusCounts[tab.id]}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <span className="text-xs text-slate-500">
+          Showing {filteredBoats.length} of {boats.length} vessels
+        </span>
+      </div>
 
       {loading ? (
         <div className="flex min-h-[260px] items-center justify-center gap-2 text-sm text-slate-500">
@@ -124,45 +240,52 @@ export function BoatManagementPage({ user, searchQuery }) {
         <EmptyState
           icon={Ship}
           title="No vessels found"
-          description="No registered boats matched your search query."
+          description="No registered boats matched your current status filter or search query."
         />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs">
+        <div className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 shadow-sm shadow-sky-950/[0.04]">
+          <div
+            aria-hidden="true"
+            className="h-1 w-full bg-gradient-to-r from-[#061A38] via-sky-500 to-cyan-400"
+          />
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[820px] text-left text-xs">
-              <thead className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
+            <table className="w-full min-w-[820px] text-left text-sm">
+              <thead className="border-b border-slate-200 bg-slate-50/75 text-xs font-semibold tracking-wide text-slate-500 uppercase">
                 <tr>
-                  <th className="px-4 py-3">Vessel &amp; ID</th>
-                  <th className="px-4 py-3">Captain &amp; Sector</th>
-                  <th className="px-4 py-3">Device &amp; Health</th>
-                  <th className="px-4 py-3">Last Coordinates</th>
-                  <th className="px-4 py-3">Comm Status</th>
-                  <th className="px-4 py-3">Source</th>
-                  <th className="px-4 py-3">Last Update</th>
+                  <th className="px-4 py-3.5">Vessel &amp; ID</th>
+                  <th className="px-4 py-3.5">Captain &amp; Sector</th>
+                  <th className="px-4 py-3.5">Device &amp; Health</th>
+                  <th className="px-4 py-3.5">Last Coordinates</th>
+                  <th className="px-4 py-3.5">Comm Status</th>
+                  <th className="px-4 py-3.5">Source</th>
+                  <th className="px-4 py-3.5">Last Update</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filteredBoats.map((boat) => (
-                  <tr key={boat.id} className="hover:bg-slate-50/70">
+                  <tr
+                    key={boat.id}
+                    className="transition-colors hover:bg-sky-50/45"
+                  >
                     <td className="px-4 py-3.5">
                       <p className="font-semibold text-slate-900">{boat.name}</p>
-                      <p className="font-mono text-slate-500">
+                      <p className="font-mono text-xs text-slate-500">
                         {boat.id} • {boat.registrationId}
                       </p>
                     </td>
                     <td className="px-4 py-3.5">
                       <p className="font-medium text-slate-800">{boat.captain}</p>
-                      <p className="text-slate-500">{boat.region}</p>
+                      <p className="text-xs text-slate-500">{boat.region}</p>
                     </td>
                     <td className="px-4 py-3.5">
                       <p className="font-medium text-slate-800">{boat.deviceModel}</p>
-                      <div className="mt-0.5 flex items-center gap-3 text-[11px] text-slate-500">
-                        <span className="inline-flex items-center gap-1">
-                          <BatteryCharging className="h-3 w-3 text-emerald-600" aria-hidden="true" />
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
+                        <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-1.5 py-0.5 font-medium text-emerald-700">
+                          <BatteryCharging className="h-3.5 w-3.5" aria-hidden="true" />
                           {boat.batteryPct}%
                         </span>
-                        <span className="inline-flex items-center gap-1">
-                          <Signal className="h-3 w-3 text-sky-600" aria-hidden="true" />
+                        <span className="inline-flex items-center gap-1 rounded-md bg-sky-50 px-1.5 py-0.5 font-medium text-sky-700">
+                          <Signal className="h-3.5 w-3.5" aria-hidden="true" />
                           {boat.signalStrength}
                         </span>
                       </div>
@@ -171,12 +294,12 @@ export function BoatManagementPage({ user, searchQuery }) {
                       {formatCoordinates(boat.lat, boat.lng)}
                     </td>
                     <td className="px-4 py-3.5">
-                      <StatusBadge value={boat.commStatus} size="xs" />
+                      <StatusBadge value={boat.commStatus} size="sm" />
                     </td>
                     <td className="px-4 py-3.5">
                       <StatusBadge
                         value={boat.dataOrigin === 'live' ? 'Live' : 'Demonstration'}
-                        size="xs"
+                        size="sm"
                       />
                     </td>
                     <td className="px-4 py-3.5 text-slate-600">

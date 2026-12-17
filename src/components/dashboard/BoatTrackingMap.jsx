@@ -12,6 +12,8 @@ import {
   Signal,
   AlertTriangle,
   Tag,
+  Compass,
+  Gauge,
 } from 'lucide-react';
 import { StatusBadge } from './ui/StatusBadge';
 import { formatCoordinates, formatDateTime } from './ui/formatters';
@@ -309,8 +311,18 @@ export function BoatTrackingMap({
                   <span>Battery: <strong>{selectedBoat.batteryPct}%</strong></span>
                 </div>
                 <div className="flex items-center gap-2 rounded-xl border border-sky-200/60 bg-sky-50/50 px-2.5 py-2 text-slate-700">
-                  <Signal className="h-4 w-4 shrink-0 text-sky-600" aria-hidden="true" />
+                  <Gauge className="h-4 w-4 shrink-0 text-sky-600" aria-hidden="true" />
                   <span>Speed: <strong>{selectedBoat.speedKnots} kn</strong></span>
+                </div>
+                <div className="flex items-center gap-2 rounded-xl border border-cyan-200/60 bg-cyan-50/45 px-2.5 py-2 text-slate-700">
+                  <Compass className="h-4 w-4 shrink-0 text-cyan-700" aria-hidden="true" />
+                  <span>Heading: <strong>{selectedBoat.headingDeg ?? 0}°</strong></span>
+                </div>
+                <div className="flex items-center gap-2 rounded-xl border border-slate-200/70 bg-slate-50/70 px-2.5 py-2 text-slate-700">
+                  <Signal className="h-4 w-4 shrink-0 text-indigo-600" aria-hidden="true" />
+                  <span className="truncate" title={selectedBoat.signalStrength}>
+                    <strong>{selectedBoat.signalStrength || 'Nominal'}</strong>
+                  </span>
                 </div>
               </div>
 
@@ -318,7 +330,7 @@ export function BoatTrackingMap({
                 <button
                   type="button"
                   onClick={() => onTriggerSos(selectedBoat)}
-                  className="mt-1 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
+                  className="mt-1 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-600 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
                 >
                   <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Log SOS Alert for {selectedBoat.id}</span>
@@ -329,8 +341,12 @@ export function BoatTrackingMap({
         </div>
 
         {/* Recently Reporting Boats List */}
-        <div className="flex-1 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs">
-          <div className="mb-2.5 flex items-center justify-between">
+        <div className="relative flex-1 overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 p-4 shadow-sm shadow-sky-950/[0.04]">
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-cyan-500 to-sky-500"
+          />
+          <div className="mb-2.5 flex items-center justify-between pt-0.5">
             <h4 className="font-display text-xs font-bold tracking-wider text-slate-500 uppercase">
               Recently Reporting Boats
             </h4>
