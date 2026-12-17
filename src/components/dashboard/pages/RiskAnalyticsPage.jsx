@@ -1,37 +1,57 @@
 import { useCallback, useEffect, useState } from 'react';
-import { BarChart3, CheckCircle2, Clock, ShieldCheck, Loader2, ShieldAlert } from 'lucide-react';
+import {
+  BarChart3,
+  CheckCircle2,
+  Clock,
+  ShieldCheck,
+  Loader2,
+  ShieldAlert,
+  RefreshCw,
+} from 'lucide-react';
 import { dashboardClient } from '../../../services/dashboardClient';
 import { StatCard } from '../ui/StatCard';
 import { DemoBanner } from '../ui/DemoBanner';
 import { RiskChartsPanel } from '../RiskChartsPanel';
 
+function getSectorBarColor(score = 0) {
+  if (score >= 65) return 'from-rose-500 to-orange-500';
+  if (score >= 45) return 'from-amber-500 to-orange-400';
+  return 'from-sky-500 to-cyan-400';
+}
+
 export function RiskAnalyticsPage({ user }) {
   const [range, setRange] = useState('7d');
   const [analytics, setAnalytics] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
 
   const authorized = user.role === 'officer' || user.role === 'admin';
 
-  const loadAnalytics = useCallback(async () => {
-    if (!authorized) {
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    setError('');
-    try {
-      const res = await dashboardClient.getAnalytics(range);
-      setAnalytics(res);
-    } catch (err) {
-      setError(err.message || 'Unable to load risk analytics.');
-    } finally {
-      setLoading(false);
-    }
-  }, [authorized, range]);
+  const loadAnalytics = useCallback(
+    async (silent = false) => {
+      if (!authorized) {
+        setLoading(false);
+        return;
+      }
+      if (silent) setRefreshing(true);
+      else setLoading(true);
+      setError('');
+      try {
+        const res = await dashboardClient.getAnalytics(range);
+        setAnalytics(res);
+      } catch (err) {
+        setError(err.message || 'Unable to load risk analytics.');
+      } finally {
+        setLoading(false);
+        setRefreshing(false);
+      }
+    },
+    [authorized, range]
+  );
 
   useEffect(() => {
-    loadAnalytics();
+    loadAnalytics(false);
   }, [loadAnalytics]);
 
   if (!authorized) {
@@ -54,38 +74,78 @@ export function RiskAnalyticsPage({ user }) {
   }
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-        <div>
-          <h1 className="font-display text-2xl font-bold text-slate-900">
-            Regional Risk Analytics
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Regional corridor risk distribution, historical SOS volumes, and fleet reporting uptime.
-          </p>
-        </div>
+    <div className="space-y-6">
+      {/* Maritime Risk Analytics Hero Header */}
+      <section
+        aria-label="Regional Risk Analytics header"
+        className="relative overflow-hidden rounded-2xl border border-[#0D3B6E]/60 bg-gradient-to-br from-[#051833] via-[#092C5C] to-[#0369A1] p-6 text-white shadow-lg shadow-sky-950/15"
+      >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 240 240"
+          fill="none"
+          className="pointer-events-none absolute -top-14 -right-10 h-60 w-60 text-cyan-300 opacity-[0.09]"
+        >
+          <circle cx="120" cy="120" r="96" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 6" />
+          <circle cx="120" cy="120" r="64" stroke="currentColor" strokeWidth="1" />
+          <circle cx="120" cy="120" r="32" stroke="currentColor" strokeWidth="1" />
+        </svg>
 
-        <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white p-1">
-          {[
-            { id: '7d', label: '7 Days' },
-            { id: '30d', label: '30 Days' },
-            { id: '90d', label: '90 Days' },
-          ].map((opt) => (
+        <div className="relative z-10 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/25 bg-white/10 px-3 py-1 text-[11px] font-semibold tracking-wider text-cyan-200 uppercase backdrop-blur-xs">
+              <BarChart3 className="h-3.5 w-3.5 text-cyan-300" aria-hidden="true" />
+              <span>Corridor Intelligence</span>
+            </div>
+
+            <h1 className="font-display text-2xl font-bold tracking-tight text-white sm:text-[1.8rem]">
+              Regional Risk{' '}
+              <span className="bg-gradient-to-r from-cyan-300 to-sky-200 bg-clip-text text-transparent">
+                Analytics
+              </span>
+            </h1>
+            <p className="text-sm text-sky-100/85">
+              Regional corridor risk distribution, historical SOS volumes, and fleet reporting uptime.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex items-center gap-1 rounded-xl border border-white/20 bg-white/10 p-1 backdrop-blur-xs">
+              {[
+                { id: '7d', label: '7 Days' },
+                { id: '30d', label: '30 Days' },
+                { id: '90d', label: '90 Days' },
+              ].map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setRange(opt.id)}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                    range === opt.id
+                      ? 'bg-white text-[#061A38] shadow-xs'
+                      : 'text-sky-100 hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+
             <button
-              key={opt.id}
               type="button"
-              onClick={() => setRange(opt.id)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                range === opt.id
-                  ? 'bg-[#072B53] text-white'
-                  : 'text-slate-600 hover:bg-slate-50'
-              }`}
+              onClick={() => loadAnalytics(true)}
+              disabled={refreshing}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-xs transition-colors hover:bg-white/20 disabled:opacity-60"
             >
-              {opt.label}
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin text-cyan-300' : ''}`}
+                aria-hidden="true"
+              />
+              <span>Refresh</span>
             </button>
-          ))}
+          </div>
         </div>
-      </div>
+      </section>
 
       <DemoBanner />
 
@@ -106,6 +166,7 @@ export function RiskAnalyticsPage({ user }) {
               value={`${analytics?.summary?.avgRiskScore ?? 0}/100`}
               description="Composite corridor score"
               icon={BarChart3}
+              indicatorText="Composite"
               indicatorTone="amber"
               isDemo
             />
@@ -114,6 +175,7 @@ export function RiskAnalyticsPage({ user }) {
               value={analytics?.summary?.totalHistoricalAlerts ?? 0}
               description="Logged in selected window"
               icon={Clock}
+              indicatorText={range.toUpperCase()}
               indicatorTone="sky"
               isDemo
             />
@@ -122,6 +184,7 @@ export function RiskAnalyticsPage({ user }) {
               value={`${analytics?.summary?.resolvedWithinSlaPct ?? 0}%`}
               description="Acknowledged within target"
               icon={CheckCircle2}
+              indicatorText="On target"
               indicatorTone="emerald"
               isDemo
             />
@@ -130,6 +193,7 @@ export function RiskAnalyticsPage({ user }) {
               value={`${analytics?.summary?.avgReportingUptimePct ?? 0}%`}
               description="Active fleet heartbeat rate"
               icon={ShieldCheck}
+              indicatorText="Healthy"
               indicatorTone="cyan"
               isDemo
             />
@@ -137,15 +201,25 @@ export function RiskAnalyticsPage({ user }) {
 
           <RiskChartsPanel analytics={analytics} />
 
-          <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs">
-            <div className="border-b border-slate-100 px-5 py-3.5">
-              <h2 className="font-display text-sm font-bold text-slate-900">
-                Sector Breakdown ({analytics?.rangeLabel})
-              </h2>
+          <div className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 shadow-sm shadow-sky-950/[0.04]">
+            <div
+              aria-hidden="true"
+              className="h-1 w-full bg-gradient-to-r from-[#061A38] via-sky-500 to-cyan-400"
+            />
+            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
+              <div>
+                <h2 className="font-display text-base font-bold text-slate-900">
+                  Sector Breakdown
+                </h2>
+                <p className="text-xs text-slate-500">{analytics?.rangeLabel}</p>
+              </div>
+              <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 font-mono text-xs font-semibold text-slate-600">
+                {(analytics?.regionalDistribution || []).length} sectors
+              </span>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[540px] text-left text-xs">
-                <thead className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold text-slate-500 uppercase">
+              <table className="w-full min-w-[580px] text-left text-sm">
+                <thead className="border-b border-slate-200 bg-slate-50/75 text-xs font-semibold tracking-wide text-slate-500 uppercase">
                   <tr>
                     <th className="px-5 py-3">Maritime Sector</th>
                     <th className="px-5 py-3">Risk Score</th>
@@ -155,11 +229,31 @@ export function RiskAnalyticsPage({ user }) {
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {(analytics?.regionalDistribution || []).map((row) => (
-                    <tr key={row.region} className="hover:bg-slate-50/70">
-                      <td className="px-5 py-3 font-semibold text-slate-900">{row.region}</td>
-                      <td className="px-5 py-3 font-mono text-slate-700">{row.riskScore} / 100</td>
-                      <td className="px-5 py-3 text-slate-700">{row.alerts}</td>
-                      <td className="px-5 py-3 text-slate-700">{row.activeBoats}</td>
+                    <tr key={row.region} className="transition-colors hover:bg-sky-50/45">
+                      <td className="px-5 py-3.5 font-semibold text-slate-900">{row.region}</td>
+                      <td className="px-5 py-3.5">
+                        <div className="flex items-center gap-3">
+                          <div className="h-2 w-24 overflow-hidden rounded-full bg-slate-100">
+                            <div
+                              className={`h-full rounded-full bg-gradient-to-r ${getSectorBarColor(
+                                row.riskScore
+                              )}`}
+                              style={{ width: `${Math.min(100, row.riskScore)}%` }}
+                            />
+                          </div>
+                          <span className="font-mono text-xs font-semibold text-slate-700">
+                            {row.riskScore} / 100
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs font-semibold text-slate-700">
+                          {row.alerts}
+                        </span>
+                      </td>
+                      <td className="px-5 py-3.5 font-mono text-xs font-semibold text-sky-700">
+                        {row.activeBoats} vessels
+                      </td>
                     </tr>
                   ))}
                 </tbody>

@@ -35,7 +35,6 @@ function getScoreTheme(riskLevel = '') {
 
 function AssessmentCard({ item, showAll }) {
   const [showLimitations, setShowLimitations] = useState(false);
-  const [expandedSummary, setExpandedSummary] = useState(false);
   const theme = getScoreTheme(item.riskLevel);
   const factors = item.contributingFactors.slice(0, showAll ? 4 : 3);
 
@@ -48,20 +47,19 @@ function AssessmentCard({ item, showAll }) {
 
       <div
         className={`pt-0.5 ${
-          showAll ? 'flex flex-1 flex-col justify-between space-y-4' : 'grid grid-cols-1 gap-5 lg:grid-cols-12'
+          showAll ? 'flex flex-1 flex-col justify-between space-y-4' : 'grid grid-cols-1 gap-6 lg:grid-cols-12'
         }`}
       >
         {/* Header + Score + Summary */}
-        <div className={showAll ? 'space-y-3' : 'flex flex-col justify-between space-y-3 lg:col-span-5'}>
+        <div className={showAll ? 'space-y-3' : 'flex flex-col justify-between space-y-3 lg:col-span-6'}>
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <h4 className="truncate font-display text-base font-bold text-slate-900">
+              <h4 className="font-display text-base font-bold text-slate-900">
                 {item.region}
               </h4>
               <p className="mt-0.5 text-xs text-slate-500">{item.timeHorizon}</p>
             </div>
 
-            {/* Compact Score + Status Pill */}
             <div className="flex shrink-0 items-center gap-2">
               <div
                 className={`flex items-baseline gap-0.5 rounded-xl border px-2.5 py-1 ${theme.pill}`}
@@ -75,7 +73,6 @@ function AssessmentCard({ item, showAll }) {
             </div>
           </div>
 
-          {/* Slim Score Progress Strip */}
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
             <div
               className={`h-full rounded-full bg-gradient-to-r ${theme.bar}`}
@@ -83,23 +80,9 @@ function AssessmentCard({ item, showAll }) {
             />
           </div>
 
-          {/* Concise Summary */}
-          <div className="rounded-xl bg-slate-50/75 px-3.5 py-2.5">
-            <p
-              className={`text-[13px] leading-relaxed text-slate-600 ${
-                expandedSummary ? '' : 'line-clamp-2'
-              }`}
-            >
-              {item.plainLanguageExplanation}
-            </p>
-            <button
-              type="button"
-              onClick={() => setExpandedSummary((prev) => !prev)}
-              className="mt-1 text-[11px] font-semibold text-sky-700 hover:text-sky-900"
-            >
-              {expandedSummary ? 'Show less' : 'Read full note'}
-            </button>
-          </div>
+          <p className="text-[13px] leading-relaxed text-slate-600">
+            {item.plainLanguageExplanation}
+          </p>
         </div>
 
         {/* Drivers + Compact Footer */}
@@ -107,15 +90,15 @@ function AssessmentCard({ item, showAll }) {
           className={
             showAll
               ? 'space-y-3.5'
-              : 'flex flex-col justify-between space-y-3.5 lg:col-span-7 lg:border-l lg:border-slate-100 lg:pl-5'
+              : 'flex flex-col justify-between space-y-3.5 lg:col-span-6 lg:border-l lg:border-slate-100 lg:pl-6'
           }
         >
           <div className="space-y-2">
             <p className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-              Key Risk Drivers
+              Top Risk Drivers
             </p>
 
-            <div className={`grid grid-cols-1 gap-2 ${showAll ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
+            <div className="space-y-2">
               {factors.map((factor) => {
                 const mitigates = factor.direction === 'mitigates';
                 return (
@@ -123,15 +106,10 @@ function AssessmentCard({ item, showAll }) {
                     key={factor.factor}
                     className="rounded-xl border border-slate-100 bg-slate-50/60 px-3 py-2 transition-colors hover:border-sky-200 hover:bg-sky-50/35"
                   >
-                    <div className="flex items-center justify-between gap-1.5">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-medium text-slate-800">{factor.factor}</span>
                       <span
-                        title={factor.factor}
-                        className="truncate text-xs font-medium text-slate-700"
-                      >
-                        {factor.factor}
-                      </span>
-                      <span
-                        className={`inline-flex shrink-0 items-center gap-0.5 font-mono text-[11px] font-semibold ${
+                        className={`inline-flex shrink-0 items-center gap-1 font-mono text-[11px] font-semibold ${
                           mitigates ? 'text-emerald-700' : 'text-sky-700'
                         }`}
                       >
@@ -160,10 +138,10 @@ function AssessmentCard({ item, showAll }) {
           </div>
 
           <div className="border-t border-slate-100 pt-2.5 text-xs text-slate-500">
-            <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex min-w-0 items-center gap-1.5 truncate">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5">
                 <Clock className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
-                <span className="truncate">{item.dataFreshness}</span>
+                <span>{item.dataFreshness}</span>
               </span>
 
               <button
@@ -215,7 +193,7 @@ export function AiInsightsPanel({ aiInsights, showAll = false, hideHeader = fals
                 AI Risk Insights
               </h3>
               <p className="text-xs text-slate-500">
-                Explainable maritime decision-support preview (Simulated Demo Model)
+                Explainable maritime decision-support preview (Demo Model)
               </p>
             </div>
           </div>
@@ -224,14 +202,16 @@ export function AiInsightsPanel({ aiInsights, showAll = false, hideHeader = fals
         </div>
       )}
 
-      {/* Explicit Decision-Support Disclaimer */}
-      <div
-        role="note"
-        className="flex items-center gap-2.5 rounded-xl border border-amber-200/80 bg-gradient-to-r from-amber-50/85 to-white px-3.5 py-2 text-xs text-amber-950"
-      >
-        <ShieldAlert className="h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
-        <p className="leading-snug">{aiInsights.disclaimer}</p>
-      </div>
+      {/* Explicit Decision-Support Disclaimer on full AI view */}
+      {showAll && (
+        <div
+          role="note"
+          className="flex items-center gap-2.5 rounded-xl border border-amber-200/80 bg-gradient-to-r from-amber-50/85 to-white px-3.5 py-2 text-xs text-amber-950"
+        >
+          <ShieldAlert className="h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+          <p className="leading-snug">{aiInsights.disclaimer}</p>
+        </div>
+      )}
 
       <div className={`grid grid-cols-1 gap-4 ${showAll ? 'lg:grid-cols-2' : ''}`}>
         {list.map((item) => (

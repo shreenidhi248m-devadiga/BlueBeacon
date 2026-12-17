@@ -303,43 +303,44 @@ export function OverviewPage({ user, searchQuery }) {
           </div>
 
           <div className="overflow-x-auto rounded-xl border border-slate-100">
-            <table className="w-full min-w-[640px] text-left text-sm">
+            <table className="w-full text-left text-sm">
               <thead className="bg-slate-50/80">
                 <tr className="border-b border-slate-200/80 text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
-                  <th className="py-2.5 pr-3 pl-3.5">Alert / Boat</th>
-                  <th className="py-2.5 pr-3">Last Location</th>
-                  <th className="py-2.5 pr-3">Timestamp</th>
-                  <th className="py-2.5 pr-3">Priority</th>
+                  <th className="py-2.5 pr-3 pl-4">Alert / Vessel</th>
+                  <th className="py-2.5 pr-3">Location &amp; Time</th>
                   <th className="py-2.5 pr-3">Status</th>
-                  <th className="py-2.5 pr-3.5 text-right">Actions</th>
+                  <th className="py-2.5 pr-4 text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filteredSos.slice(0, 4).map((alert) => (
                   <tr key={alert.id} className="transition-colors hover:bg-sky-50/45">
-                    <td className="py-3 pr-3 pl-3.5">
-                      <div className="flex items-center gap-2">
+                    <td className="py-3 pr-3 pl-4 whitespace-nowrap">
+                      <div className="flex items-center gap-2.5">
                         <span className="rounded-md bg-slate-900 px-2 py-0.5 font-mono text-xs font-semibold text-cyan-200">
                           {alert.id}
                         </span>
-                        <span className="text-xs font-medium text-slate-600">
-                          {alert.boatId} • {alert.boatName}
-                        </span>
+                        <div>
+                          <p className="text-xs font-semibold text-slate-900">{alert.boatName}</p>
+                          <p className="font-mono text-[11px] text-slate-500">{alert.boatId}</p>
+                        </div>
                       </div>
                     </td>
-                    <td className="py-3 pr-3 font-mono text-xs text-slate-700">
-                      {formatCoordinates(alert.lat, alert.lng)}
+                    <td className="py-3 pr-3 whitespace-nowrap">
+                      <p className="font-mono text-xs text-slate-700">
+                        {formatCoordinates(alert.lat, alert.lng)}
+                      </p>
+                      <p className="text-[11px] text-slate-400">
+                        {formatDateTime(alert.triggeredAt)}
+                      </p>
                     </td>
-                    <td className="py-3 pr-3 text-xs text-slate-600">
-                      {formatDateTime(alert.triggeredAt)}
+                    <td className="py-3 pr-3 whitespace-nowrap">
+                      <div className="flex items-center gap-1.5">
+                        <StatusBadge value={alert.priority} size="xs" />
+                        <StatusBadge value={alert.status} size="xs" />
+                      </div>
                     </td>
-                    <td className="py-3 pr-3">
-                      <StatusBadge value={alert.priority} size="xs" />
-                    </td>
-                    <td className="py-3 pr-3">
-                      <StatusBadge value={alert.status} size="xs" />
-                    </td>
-                    <td className="py-3 pr-3.5 text-right">
+                    <td className="py-3 pr-4 text-right whitespace-nowrap">
                       <button
                         type="button"
                         onClick={() => setSelectedSos(alert)}
@@ -380,6 +381,7 @@ export function OverviewPage({ user, searchQuery }) {
             {(data?.activity || []).slice(0, 3).map((event) => (
               <li
                 key={event.id}
+                title={event.detail}
                 className="relative flex items-start gap-2.5 rounded-xl py-1 pr-1 transition-colors hover:bg-slate-50/80"
               >
                 <span className="relative z-10 mt-1.5 h-2 w-2 shrink-0 rounded-full bg-cyan-500 ring-4 ring-white" />
@@ -388,22 +390,14 @@ export function OverviewPage({ user, searchQuery }) {
                     <p className="truncate text-[13px] font-semibold text-slate-900">
                       {event.title}
                     </p>
-                    <span className="shrink-0 rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-500">
+                    <span className="shrink-0 rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600">
                       {event.refId}
                     </span>
                   </div>
-                  <div className="mt-0.5 flex items-center justify-between gap-2">
-                    <p
-                      title={event.detail}
-                      className="truncate text-xs text-slate-600"
-                    >
-                      {event.detail}
-                    </p>
-                    <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-slate-400">
-                      <Clock className="h-3 w-3" aria-hidden="true" />
-                      {formatDateTime(event.timestamp)}
-                    </span>
-                  </div>
+                  <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-slate-400">
+                    <Clock className="h-3 w-3" aria-hidden="true" />
+                    <span>{formatDateTime(event.timestamp)}</span>
+                  </p>
                 </div>
               </li>
             ))}
@@ -412,7 +406,7 @@ export function OverviewPage({ user, searchQuery }) {
       </div>
 
       {/* Regional Risk Analytics Preview (Officer & Admin) */}
-      {data?.analytics ? (
+      {data?.analytics && (
         <section aria-label="Regional Risk Analytics preview" className="space-y-3">
           <div className="flex items-center justify-between">
             <div>
@@ -432,20 +426,6 @@ export function OverviewPage({ user, searchQuery }) {
             </Link>
           </div>
           <RiskChartsPanel analytics={data.analytics} compact />
-        </section>
-      ) : (
-        <section className="flex items-center gap-3 rounded-2xl border border-sky-200/75 bg-gradient-to-r from-sky-50/75 via-white to-cyan-50/40 px-4 py-3 text-xs text-slate-600 shadow-xs">
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sky-100 text-sky-700">
-            <ShieldAlert className="h-4 w-4" aria-hidden="true" />
-          </div>
-          <p className="leading-relaxed">
-            <strong className="font-semibold text-slate-900">
-              Vessel-Scoped Access:
-            </strong>{' '}
-            Fleet-wide regional risk analytics are restricted to Rescue / Monitoring Officers
-            and Administrators. You can view your own vessel telemetry and AI decision-support
-            insights below.
-          </p>
         </section>
       )}
 
