@@ -382,6 +382,31 @@ export function createProtectedRouter(store, { authMiddleware }) {
     });
   });
 
+  router.delete('/feedback/:id', requireAuth, async (req, res) => {
+    const existing = await store.findFeedbackById(req.params.id);
+    if (!existing) {
+      return res.status(404).json({
+        error: 'FEEDBACK_NOT_FOUND',
+        message: 'Requested report was not found.',
+      });
+    }
+
+    const isAdminOrOfficer =
+      req.auth.user.role === ROLES.ADMIN || req.auth.user.role === ROLES.OFFICER;
+    if (existing.userId !== req.auth.user.id && !isAdminOrOfficer) {
+      return res.status(403).json({
+        error: 'FORBIDDEN',
+        message: 'You do not have permission to delete this report.',
+      });
+    }
+
+    await store.deleteFeedback(existing.id, req.auth.user.fullName);
+    return res.json({
+      deletedId: existing.id,
+      message: `Report ${existing.id} deleted.`,
+    });
+  });
+
   // Profile & User Settings
   router.patch('/profile', requireAuth, async (req, res) => {
     const { fullName, vesselName, vesselRegistration, preferences } = req.body || {};

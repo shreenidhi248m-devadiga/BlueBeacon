@@ -100,6 +100,11 @@ export const dashboardClient = {
   submitFeedback(payload) {
     return apiRequest('/protected/feedback', { method: 'POST', body: payload });
   },
+  deleteFeedback(feedbackId) {
+    return apiRequest(`/protected/feedback/${encodeURIComponent(feedbackId)}`, {
+      method: 'DELETE',
+    });
+  },
   updateProfile(payload) {
     return apiRequest('/protected/profile', { method: 'PATCH', body: payload });
   },

@@ -573,6 +573,11 @@ export function createUserStore(dbPath = CONFIG.DB_PATH) {
     return db.feedbackReports;
   }
 
+  async function findFeedbackById(feedbackId) {
+    const db = await readDb();
+    return db.feedbackReports.find((f) => f.id === feedbackId) || null;
+  }
+
   async function createFeedback({ userId, authorName, authorRole, category, subject, description }) {
     return mutateDb((db) => {
       const item = {
@@ -597,6 +602,24 @@ export function createUserStore(dbPath = CONFIG.DB_PATH) {
         dataOrigin: 'live',
       });
       return item;
+    });
+  }
+
+  async function deleteFeedback(feedbackId, actorName = 'User') {
+    return mutateDb((db) => {
+      const index = db.feedbackReports.findIndex((f) => f.id === feedbackId);
+      if (index === -1) return null;
+      const [removed] = db.feedbackReports.splice(index, 1);
+      db.activityLog.unshift({
+        id: `ACT-${crypto.randomBytes(3).toString('hex').toUpperCase()}`,
+        type: 'feedback_deleted',
+        title: 'Report Deleted',
+        detail: `${removed.subject} (${removed.id}) deleted by ${actorName}`,
+        refId: removed.id,
+        timestamp: new Date().toISOString(),
+        dataOrigin: 'live',
+      });
+      return removed;
     });
   }
 
@@ -675,7 +698,9 @@ export function createUserStore(dbPath = CONFIG.DB_PATH) {
     createSosEvent,
     updateSosStatus,
     listFeedback,
+    findFeedbackById,
     createFeedback,
+    deleteFeedback,
     getReadNotificationIds,
     markNotificationsRead,
     listActivity,

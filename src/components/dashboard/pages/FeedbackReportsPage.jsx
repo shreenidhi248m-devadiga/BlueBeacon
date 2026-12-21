@@ -10,10 +10,12 @@ import {
   Send,
   ShieldCheck,
   Sparkles,
+  Trash2,
   User,
 } from 'lucide-react';
 import { dashboardClient } from '../../../services/dashboardClient';
 import { StatusBadge } from '../ui/StatusBadge';
+import { ConfirmModal } from '../ui/ConfirmModal';
 import { formatDateTime } from '../ui/formatters';
 
 const CATEGORIES = [
@@ -58,7 +60,7 @@ function getCategoryAccent(cat = '') {
   return 'from-sky-500 to-cyan-400';
 }
 
-export function FeedbackReportsPage() {
+export function FeedbackReportsPage({ user }) {
   const [reports, setReports] = useState([]);
   const [filterCat, setFilterCat] = useState('All');
   const [category, setCategory] = useState('Issue Report');
@@ -66,6 +68,8 @@ export function FeedbackReportsPage() {
   const [description, setDescription] = useState('');
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
@@ -120,6 +124,30 @@ export function FeedbackReportsPage() {
     setError('');
     setSuccess('');
   }
+
+  async function handleConfirmDelete() {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    setError('');
+    setSuccess('');
+    try {
+      const res = await dashboardClient.deleteFeedback(deleteTarget.id);
+      setReports((prev) => prev.filter((item) => item.id !== deleteTarget.id));
+      setSuccess(res.message);
+      setDeleteTarget(null);
+    } catch (err) {
+      setError(err.message || 'Unable to delete report.');
+      setDeleteTarget(null);
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+  const canDeleteReport = (rep) =>
+    !user ||
+    rep.userId === user.id ||
+    user.role === 'admin' ||
+    user.role === 'officer';
 
   const displayedReports =
     filterCat === 'All' ? reports : reports.filter((r) => r.category === filterCat);
@@ -404,7 +432,21 @@ export function FeedbackReportsPage() {
                           {rep.category}
                         </span>
                       </div>
-                      <StatusBadge value={rep.status} size="xs" />
+                      <div className="flex items-center gap-2">
+                        <StatusBadge value={rep.status} size="xs" />
+                        {canDeleteReport(rep) && (
+                          <button
+                            type="button"
+                            onClick={() => setDeleteTarget(rep)}
+                            aria-label={`Delete report ${rep.id}`}
+                            title="Delete report"
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-500 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Delete</span>
+                          </button>
+                        )}
+                      </div>
                     </div>
                     <h3 className="mt-2 text-sm font-bold text-slate-900">{rep.subject}</h3>
                     <p className="mt-1 text-xs leading-relaxed text-slate-600">
@@ -427,6 +469,21 @@ export function FeedbackReportsPage() {
           )}
         </section>
       </div>
+
+      <ConfirmModal
+        open={Boolean(deleteTarget)}
+        title="Delete Feedback Report?"
+        message={
+          deleteTarget
+            ? `This will permanently remove report ${deleteTarget.id} ("${deleteTarget.subject}") from the server.`
+            : ''
+        }
+        confirmLabel="Delete Report"
+        tone="danger"
+        isProcessing={deleting}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   );
 }

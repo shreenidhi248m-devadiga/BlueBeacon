@@ -328,4 +328,67 @@ describe('BlueBeacon authentication & RBAC server', () => {
       expect(r.status, `Expected 200 for ${ep}`).toBe(200);
     }
   });
+
+  it('supports feedback submission and authorized deletion', async () => {
+    const fishermanLogin = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: DEFAULT_HEADERS,
+      body: JSON.stringify({
+        email: 'meera@vessel.org',
+        password: 'UpdatedPassword!456',
+      }),
+    });
+    expect(fishermanLogin.status).toBe(200);
+    const fishermanCookie = extractCookie(fishermanLogin.headers.get('set-cookie'));
+
+    const submitRes = await fetch(`${baseUrl}/api/protected/feedback`, {
+      method: 'POST',
+      headers: { ...DEFAULT_HEADERS, Cookie: fishermanCookie },
+      body: JSON.stringify({
+        category: 'Device Hardware',
+        subject: 'Beacon battery drain test',
+        description: 'Observed quick battery drain during offshore check.',
+      }),
+    });
+    expect(submitRes.status).toBe(201);
+    const submitted = await submitRes.json();
+    const reportId = submitted.report.id;
+
+    // Another fisherman cannot delete someone else's report
+    const otherFishermanReg = await fetch(`${baseUrl}/api/auth/register`, {
+      method: 'POST',
+      headers: DEFAULT_HEADERS,
+      body: JSON.stringify({
+        fullName: 'Capt. Arjun',
+        email: 'arjun@vessel.org',
+        password: 'StrongPassword!123',
+        role: 'fisherman',
+        acceptedTerms: true,
+      }),
+    });
+    expect(otherFishermanReg.status).toBe(201);
+    const otherCookie = extractCookie(otherFishermanReg.headers.get('set-cookie'));
+
+    const forbiddenDelete = await fetch(`${baseUrl}/api/protected/feedback/${reportId}`, {
+      method: 'DELETE',
+      headers: { ...DEFAULT_HEADERS, Cookie: otherCookie },
+    });
+    expect(forbiddenDelete.status).toBe(403);
+
+    // Author can delete their own report
+    const deleteRes = await fetch(`${baseUrl}/api/protected/feedback/${reportId}`, {
+      method: 'DELETE',
+      headers: { ...DEFAULT_HEADERS, Cookie: fishermanCookie },
+    });
+    expect(deleteRes.status).toBe(200);
+    const deleteBody = await deleteRes.json();
+    expect(deleteBody.deletedId).toBe(reportId);
+
+    const listRes = await fetch(`${baseUrl}/api/protected/feedback`, {
+      headers: { Cookie: fishermanCookie },
+    });
+    expect(listRes.status).toBe(200);
+    const listBody = await listRes.json();
+    expect(listBody.reports.some((r) => r.id === reportId)).toBe(false);
+  });
 });

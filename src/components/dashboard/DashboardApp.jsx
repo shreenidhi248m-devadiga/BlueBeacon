@@ -66,7 +66,7 @@ export function DashboardApp({ user, onUserUpdated, onSignedOut }) {
           path="/notifications"
           element={<NotificationsPage onNotificationsChanged={setUnreadCount} />}
         />
-        <Route path="/feedback" element={<FeedbackReportsPage />} />
+        <Route path="/feedback" element={<FeedbackReportsPage user={user} />} />
         <Route
           path="/settings"
           element={<SettingsPage user={user} onUserUpdated={onUserUpdated} />}
