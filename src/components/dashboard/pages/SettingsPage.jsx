@@ -1,9 +1,46 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Loader2, Save, ShieldCheck, Users, Sliders } from 'lucide-react';
+import {
+  CheckCircle2,
+  Clock,
+  Compass,
+  Hash,
+  Loader2,
+  Mail,
+  Save,
+  ShieldCheck,
+  Ship,
+  Sliders,
+  Smartphone,
+  User,
+  Users,
+  Volume2,
+} from 'lucide-react';
 import { dashboardClient } from '../../../services/dashboardClient';
-import { RoleBadge } from '../../ui/RoleBadge';
+import { ROLE_METADATA, RoleBadge } from '../../ui/RoleBadge';
 import { StatusBadge } from '../ui/StatusBadge';
 import { ConfirmModal } from '../ui/ConfirmModal';
+import { formatDateTime } from '../ui/formatters';
+
+const ALERT_CHANNELS = [
+  {
+    key: 'smsAlerts',
+    label: 'SOS SMS Dispatch Alerts',
+    description: 'Immediate mobile SMS on distress triggers',
+    icon: Smartphone,
+  },
+  {
+    key: 'emailDigests',
+    label: 'Daily Risk Email Digest',
+    description: 'Morning corridor summary & risk index report',
+    icon: Mail,
+  },
+  {
+    key: 'soundAlarm',
+    label: 'Audible Watchroom Alert',
+    description: 'Play console chime for incoming SOS events',
+    icon: Volume2,
+  },
+];
 
 export function SettingsPage({ user, onUserUpdated }) {
   const [fullName, setFullName] = useState(user.fullName || '');
@@ -111,6 +148,8 @@ export function SettingsPage({ user, onUserUpdated }) {
     .map((part) => part[0].toUpperCase())
     .join('');
 
+  const roleMeta = ROLE_METADATA[user.role] || ROLE_METADATA.fisherman;
+
   return (
     <div className="space-y-6">
       {/* Maritime Settings & Governance Hero Header */}
@@ -155,146 +194,266 @@ export function SettingsPage({ user, onUserUpdated }) {
         </div>
       </section>
 
-      {/* Profile & Preferences */}
-      <form
-        onSubmit={handleSaveProfile}
-        className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 p-6 shadow-sm shadow-sky-950/[0.04]"
-      >
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#061A38] via-sky-500 to-cyan-400"
-        />
+      {/* Two-Column Profile & Preferences Workspace */}
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        {/* Left: Operator Identity & Access Card */}
+        <aside className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 p-5 shadow-sm shadow-sky-950/[0.04] lg:col-span-4">
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#061A38] via-sky-500 to-cyan-400"
+          />
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pt-0.5 pb-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#072B53] to-[#0369A1] font-display text-sm font-bold text-cyan-200 shadow-xs">
+          <div className="flex items-center gap-3.5 pt-1">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#051833] via-[#083366] to-[#0284C7] font-display text-base font-bold text-cyan-200 shadow-md shadow-sky-950/15">
               {initials}
             </div>
-            <div>
-              <h2 className="font-display text-base font-bold text-slate-900">
-                Profile &amp; Preferences
+            <div className="min-w-0">
+              <h2 className="truncate font-display text-base font-bold text-slate-900">
+                {user.fullName}
               </h2>
-              <p className="text-xs text-slate-500">{user.email}</p>
+              <p className="truncate text-xs text-slate-500">{user.email}</p>
             </div>
           </div>
-          <RoleBadge role={user.role} />
-        </div>
 
-        {profileNotice && (
-          <p role="status" className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800">
-            {profileNotice}
-          </p>
-        )}
-        {profileError && (
-          <p role="alert" className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800">
-            {profileError}
-          </p>
-        )}
-
-        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="set-fullname" className="block text-xs font-semibold text-slate-700">
-              Display Name
-            </label>
-            <input
-              id="set-fullname"
-              type="text"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              className="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition focus:border-sky-600 focus:ring-2 focus:ring-sky-500/15 focus:outline-none"
-            />
+          <div className="mt-4 rounded-xl border border-sky-100 bg-gradient-to-br from-sky-50/70 to-cyan-50/35 p-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+                Assigned Role
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+                <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                Active
+              </span>
+            </div>
+            <div className="mt-2">
+              <RoleBadge role={user.role} />
+            </div>
+            <p className="mt-2.5 text-xs leading-relaxed text-slate-600">
+              {roleMeta.description}
+            </p>
           </div>
 
-          <div>
-            <label htmlFor="set-units" className="block text-xs font-semibold text-slate-700">
-              Distance &amp; Speed Units
-            </label>
-            <select
-              id="set-units"
-              value={prefs.units}
-              onChange={(e) => setPrefs((p) => ({ ...p, units: e.target.value }))}
-              className="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition focus:border-sky-600 focus:ring-2 focus:ring-sky-500/15 focus:outline-none"
-            >
-              <option value="nautical">Nautical (NM / Knots)</option>
-              <option value="metric">Metric (km / km/h)</option>
-            </select>
-          </div>
-
-          {user.role === 'fisherman' && (
-            <>
-              <div>
-                <label htmlFor="set-vessel" className="block text-xs font-semibold text-slate-700">
-                  Primary Vessel Name
-                </label>
-                <input
-                  id="set-vessel"
-                  type="text"
-                  value={vesselName}
-                  onChange={(e) => setVesselName(e.target.value)}
-                  className="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition focus:border-sky-600 focus:ring-2 focus:ring-sky-500/15 focus:outline-none"
-                />
+          <dl className="mt-4 divide-y divide-slate-100 text-xs">
+            <div className="flex items-center justify-between py-2.5">
+              <dt className="inline-flex items-center gap-1.5 text-slate-500">
+                <Compass className="h-3.5 w-3.5 text-sky-600" aria-hidden="true" />
+                Telemetry Units
+              </dt>
+              <dd className="font-semibold text-slate-800">
+                {prefs.units === 'metric' ? 'Metric (km / km/h)' : 'Nautical (NM / kn)'}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between py-2.5">
+              <dt className="inline-flex items-center gap-1.5 text-slate-500">
+                <Clock className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                Last Sign-In
+              </dt>
+              <dd className="font-medium text-slate-700">
+                {formatDateTime(user.lastLoginAt)}
+              </dd>
+            </div>
+            {user.createdAt && (
+              <div className="flex items-center justify-between pt-2.5">
+                <dt className="text-slate-500">Provisioned</dt>
+                <dd className="font-medium text-slate-700">
+                  {formatDateTime(user.createdAt)}
+                </dd>
               </div>
-              <div>
-                <label htmlFor="set-reg" className="block text-xs font-semibold text-slate-700">
-                  Boat Registration ID
-                </label>
-                <input
-                  id="set-reg"
-                  type="text"
-                  value={vesselRegistration}
-                  onChange={(e) => setVesselRegistration(e.target.value)}
-                  className="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 font-mono text-sm text-slate-900 transition focus:border-sky-600 focus:ring-2 focus:ring-sky-500/15 focus:outline-none"
-                />
-              </div>
-            </>
-          )}
-        </div>
-
-        <div className="mt-5 grid grid-cols-1 gap-3 border-t border-slate-100 pt-5 sm:grid-cols-3">
-          {[
-            { key: 'smsAlerts', label: 'SOS SMS Dispatch Alerts' },
-            { key: 'emailDigests', label: 'Daily Risk Email Digest' },
-            { key: 'soundAlarm', label: 'Audible Watchroom Alert' },
-          ].map((item) => {
-            const checked = Boolean(prefs[item.key]);
-            return (
-              <label
-                key={item.key}
-                className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-3 text-xs font-semibold transition-all ${
-                  checked
-                    ? 'border-sky-300 bg-sky-50/55 text-slate-900 shadow-xs'
-                    : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50/70'
-                }`}
-              >
-                <input
-                  type="checkbox"
-                  checked={checked}
-                  onChange={(e) =>
-                    setPrefs((p) => ({ ...p, [item.key]: e.target.checked }))
-                  }
-                  className="h-4 w-4 rounded border-slate-300 text-sky-600 accent-sky-600"
-                />
-                <span>{item.label}</span>
-              </label>
-            );
-          })}
-        </div>
-
-        <div className="mt-5 flex justify-end">
-          <button
-            type="submit"
-            disabled={savingProfile}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#051B38] via-[#073B6B] to-[#0284C7] px-5 py-2.5 text-xs font-semibold text-white shadow-md shadow-sky-900/20 transition-all hover:-translate-y-0.5 hover:from-[#07244A] hover:to-[#0396DE] disabled:opacity-60 disabled:hover:translate-y-0"
-          >
-            {savingProfile ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-            ) : (
-              <Save className="h-3.5 w-3.5" aria-hidden="true" />
             )}
-            <span>Save Preferences</span>
-          </button>
-        </div>
-      </form>
+          </dl>
+        </aside>
+
+        {/* Right: Profile Details & Alert Channels Form */}
+        <form
+          onSubmit={handleSaveProfile}
+          className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 p-6 shadow-sm shadow-sky-950/[0.04] lg:col-span-8"
+        >
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-sky-500 to-cyan-400"
+          />
+
+          <div className="border-b border-slate-100 pt-0.5 pb-4">
+            <h2 className="font-display text-base font-bold text-slate-900">
+              Profile &amp; Preferences
+            </h2>
+            <p className="mt-0.5 text-xs text-slate-500">
+              Update your operator display details, measurement units, and watchroom alerts
+            </p>
+          </div>
+
+          {profileNotice && (
+            <p
+              role="status"
+              className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800"
+            >
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+              <span>{profileNotice}</span>
+            </p>
+          )}
+          {profileError && (
+            <p
+              role="alert"
+              className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800"
+            >
+              {profileError}
+            </p>
+          )}
+
+          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="set-fullname" className="block text-xs font-semibold text-slate-700">
+                Display Name
+              </label>
+              <div className="relative mt-1.5">
+                <User
+                  className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
+                  aria-hidden="true"
+                />
+                <input
+                  id="set-fullname"
+                  type="text"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  className="block w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-3.5 pl-10 text-sm text-slate-900 transition focus:border-sky-600 focus:ring-2 focus:ring-sky-500/15 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="set-units" className="block text-xs font-semibold text-slate-700">
+                Distance &amp; Speed Units
+              </label>
+              <div className="relative mt-1.5">
+                <Compass
+                  className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
+                  aria-hidden="true"
+                />
+                <select
+                  id="set-units"
+                  value={prefs.units}
+                  onChange={(e) => setPrefs((p) => ({ ...p, units: e.target.value }))}
+                  className="block w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-3.5 pl-10 text-sm text-slate-900 transition focus:border-sky-600 focus:ring-2 focus:ring-sky-500/15 focus:outline-none"
+                >
+                  <option value="nautical">Nautical (NM / Knots)</option>
+                  <option value="metric">Metric (km / km/h)</option>
+                </select>
+              </div>
+            </div>
+
+            {user.role === 'fisherman' && (
+              <>
+                <div>
+                  <label htmlFor="set-vessel" className="block text-xs font-semibold text-slate-700">
+                    Primary Vessel Name
+                  </label>
+                  <div className="relative mt-1.5">
+                    <Ship
+                      className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
+                      aria-hidden="true"
+                    />
+                    <input
+                      id="set-vessel"
+                      type="text"
+                      value={vesselName}
+                      onChange={(e) => setVesselName(e.target.value)}
+                      className="block w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-3.5 pl-10 text-sm text-slate-900 transition focus:border-sky-600 focus:ring-2 focus:ring-sky-500/15 focus:outline-none"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="set-reg" className="block text-xs font-semibold text-slate-700">
+                    Boat Registration ID
+                  </label>
+                  <div className="relative mt-1.5">
+                    <Hash
+                      className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
+                      aria-hidden="true"
+                    />
+                    <input
+                      id="set-reg"
+                      type="text"
+                      value={vesselRegistration}
+                      onChange={(e) => setVesselRegistration(e.target.value)}
+                      className="block w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-3.5 pl-10 font-mono text-sm text-slate-900 transition focus:border-sky-600 focus:ring-2 focus:ring-sky-500/15 focus:outline-none"
+                    />
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+
+          {/* Alert Dispatch Channels */}
+          <div className="mt-6 border-t border-slate-100 pt-5">
+            <p className="mb-3 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+              Alert Dispatch Channels
+            </p>
+            <div className="space-y-2.5">
+              {ALERT_CHANNELS.map((item) => {
+                const Icon = item.icon;
+                const checked = Boolean(prefs[item.key]);
+                return (
+                  <label
+                    key={item.key}
+                    className={`flex cursor-pointer items-center justify-between gap-4 rounded-xl border px-4 py-3 transition-all ${
+                      checked
+                        ? 'border-sky-200 bg-sky-50/45 shadow-2xs'
+                        : 'border-slate-200/90 bg-white hover:border-slate-300 hover:bg-slate-50/60'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-colors ${
+                          checked
+                            ? 'border-sky-200 bg-white text-sky-700'
+                            : 'border-slate-200 bg-slate-50 text-slate-400'
+                        }`}
+                      >
+                        <Icon className="h-4 w-4" aria-hidden="true" />
+                      </div>
+                      <div>
+                        <p className="text-xs font-semibold text-slate-900">{item.label}</p>
+                        <p className="text-[11px] text-slate-500">{item.description}</p>
+                      </div>
+                    </div>
+
+                    <span className="relative inline-flex shrink-0 items-center">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={(e) =>
+                          setPrefs((p) => ({ ...p, [item.key]: e.target.checked }))
+                        }
+                        className="peer sr-only"
+                      />
+                      <span className="h-6 w-11 rounded-full bg-slate-200 transition-colors peer-checked:bg-sky-600 peer-focus-visible:ring-2 peer-focus-visible:ring-sky-600 peer-focus-visible:ring-offset-2" />
+                      <span className="pointer-events-none absolute left-0.5 h-5 w-5 rounded-full bg-white shadow-xs transition-transform peer-checked:translate-x-5" />
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+            <span className="text-xs text-slate-400">
+              Preferences persist to your verified server profile.
+            </span>
+            <button
+              type="submit"
+              disabled={savingProfile}
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#051B38] via-[#073B6B] to-[#0284C7] px-5 py-2.5 text-xs font-semibold text-white shadow-md shadow-sky-900/20 transition-all hover:-translate-y-0.5 hover:from-[#07244A] hover:to-[#0396DE] disabled:opacity-60 disabled:hover:translate-y-0"
+            >
+              {savingProfile ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              ) : (
+                <Save className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              <span>Save Preferences</span>
+            </button>
+          </div>
+        </form>
+      </div>
 
       {/* Administrator-Only Governance Section */}
       {isAdmin && (
@@ -306,10 +465,16 @@ export function SettingsPage({ user, onUserUpdated }) {
           )}
 
           {/* User & Permission Management */}
-          <section className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs">
+          <section className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 shadow-sm shadow-sky-950/[0.04]">
+            <div
+              aria-hidden="true"
+              className="h-1 w-full bg-gradient-to-r from-[#061A38] via-sky-500 to-cyan-400"
+            />
             <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-              <div className="flex items-center gap-2.5">
-                <Users className="h-4 w-4 text-sky-700" aria-hidden="true" />
+              <div className="flex items-center gap-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-sky-200/80 bg-sky-50 text-sky-700">
+                  <Users className="h-4.5 w-4.5" aria-hidden="true" />
+                </div>
                 <div>
                   <h2 className="font-display text-base font-bold text-slate-900">
                     User &amp; Role Management (Admin)
@@ -330,7 +495,7 @@ export function SettingsPage({ user, onUserUpdated }) {
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[680px] text-left text-xs">
-                  <thead className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold text-slate-500 uppercase">
+                  <thead className="border-b border-slate-200 bg-slate-50/75 text-[11px] font-semibold text-slate-500 uppercase">
                     <tr>
                       <th className="px-5 py-3">User</th>
                       <th className="px-5 py-3">Role</th>
@@ -340,7 +505,7 @@ export function SettingsPage({ user, onUserUpdated }) {
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {adminUsers.map((u) => (
-                      <tr key={u.id} className="hover:bg-slate-50/70">
+                      <tr key={u.id} className="transition-colors hover:bg-sky-50/45">
                         <td className="px-5 py-3.5">
                           <p className="font-semibold text-slate-900">{u.fullName}</p>
                           <p className="text-slate-500">{u.email}</p>
@@ -411,10 +576,16 @@ export function SettingsPage({ user, onUserUpdated }) {
           {platformSettings && (
             <form
               onSubmit={handleSavePlatformSettings}
-              className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs"
+              className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 p-6 shadow-sm shadow-sky-950/[0.04]"
             >
-              <div className="flex items-center gap-2.5 border-b border-slate-100 pb-4">
-                <Sliders className="h-4 w-4 text-sky-700" aria-hidden="true" />
+              <div
+                aria-hidden="true"
+                className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-cyan-500 to-sky-500"
+              />
+              <div className="flex items-center gap-3 border-b border-slate-100 pt-0.5 pb-4">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-sky-200/80 bg-sky-50 text-sky-700">
+                  <Sliders className="h-4.5 w-4.5" aria-hidden="true" />
+                </div>
                 <div>
                   <h2 className="font-display text-base font-bold text-slate-900">
                     Platform Configuration (Admin)
@@ -442,7 +613,7 @@ export function SettingsPage({ user, onUserUpdated }) {
                         heartbeatIntervalSec: Number(e.target.value),
                       }))
                     }
-                    className="mt-1 block w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                    className="mt-1 block w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-sky-600 focus:ring-2 focus:ring-sky-500/15 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -461,7 +632,7 @@ export function SettingsPage({ user, onUserUpdated }) {
                         delayedThresholdMin: Number(e.target.value),
                       }))
                     }
-                    className="mt-1 block w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                    className="mt-1 block w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-sky-600 focus:ring-2 focus:ring-sky-500/15 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -478,15 +649,15 @@ export function SettingsPage({ user, onUserUpdated }) {
                         weatherFeedSource: e.target.value,
                       }))
                     }
-                    className="mt-1 block w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                    className="mt-1 block w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-sky-600 focus:ring-2 focus:ring-sky-500/15 focus:outline-none"
                   />
                 </div>
               </div>
 
-              <div className="mt-4 flex justify-end">
+              <div className="mt-5 flex justify-end">
                 <button
                   type="submit"
-                  className="rounded-xl bg-[#072B53] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0A3A70]"
+                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#051B38] via-[#073B6B] to-[#0284C7] px-5 py-2.5 text-xs font-semibold text-white shadow-md shadow-sky-900/20 transition-all hover:-translate-y-0.5 hover:from-[#07244A] hover:to-[#0396DE]"
                 >
                   Save Platform Config
                 </button>
