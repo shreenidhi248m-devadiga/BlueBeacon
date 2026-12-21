@@ -1,9 +1,49 @@
 import { useEffect, useState } from 'react';
-import { X, AlertTriangle, Loader2, Navigation, Clock, ShieldCheck } from 'lucide-react';
+import {
+  AlertTriangle,
+  Check,
+  Clock,
+  Loader2,
+  MapPin,
+  Radio,
+  Save,
+  ShieldCheck,
+  UserCheck,
+  X,
+} from 'lucide-react';
 import { StatusBadge } from './ui/StatusBadge';
 import { formatCoordinates, formatDateTime } from './ui/formatters';
 
-const STATUS_OPTIONS = ['Active', 'Acknowledged', 'Dispatched', 'Resolved'];
+const STATUS_OPTIONS = [
+  {
+    id: 'Active',
+    dot: 'bg-rose-500',
+    activeClasses: 'border-rose-500 bg-rose-50/80 text-rose-900 ring-2 ring-rose-500/15',
+  },
+  {
+    id: 'Acknowledged',
+    dot: 'bg-amber-500',
+    activeClasses: 'border-amber-500 bg-amber-50/80 text-amber-900 ring-2 ring-amber-500/15',
+  },
+  {
+    id: 'Dispatched',
+    dot: 'bg-sky-500',
+    activeClasses: 'border-sky-600 bg-sky-50/80 text-sky-900 ring-2 ring-sky-500/15',
+  },
+  {
+    id: 'Resolved',
+    dot: 'bg-emerald-500',
+    activeClasses: 'border-emerald-500 bg-emerald-50/80 text-emerald-900 ring-2 ring-emerald-500/15',
+  },
+];
+
+function getPriorityBorder(priority = '') {
+  const p = priority.toLowerCase();
+  if (p === 'critical') return 'border-l-rose-500';
+  if (p === 'high') return 'border-l-amber-500';
+  if (p === 'medium') return 'border-l-sky-500';
+  return 'border-l-slate-400';
+}
 
 export function SosDetailModal({
   alert,
@@ -47,102 +87,151 @@ export function SosDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-[1000] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-[1000] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="sos-detail-title"
       onClick={() => !isSaving && onClose()}
     >
       <div
-        className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl"
+        className="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xl shadow-sky-950/25"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
-          <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
-              <AlertTriangle className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
+        {/* Maritime Incident Header Banner */}
+        <div className="relative overflow-hidden bg-gradient-to-r from-[#051833] via-[#082B59] to-[#0369A1] px-6 py-4 text-white">
+          <div className="relative z-10 flex items-start justify-between gap-3">
+            <div className="flex items-start gap-3.5">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-rose-400/30 bg-rose-500/20 text-rose-200">
+                <AlertTriangle className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-md bg-white/15 px-2 py-0.5 font-mono text-xs font-bold text-cyan-200">
+                    {alert.id}
+                  </span>
+                  <StatusBadge value={alert.priority} size="xs" />
+                  <StatusBadge
+                    value={alert.dataOrigin === 'live' ? 'Live' : 'Demonstration'}
+                    size="xs"
+                  />
+                </div>
                 <h3
                   id="sos-detail-title"
-                  className="font-display text-base font-bold text-slate-900"
+                  className="mt-1.5 font-display text-lg font-bold tracking-tight text-white"
                 >
-                  {alert.id} — {alert.boatName}
+                  {alert.boatName}
                 </h3>
-                <StatusBadge value={alert.priority} size="xs" />
+                <p className="text-xs text-sky-100/80">
+                  {alert.boatId} • {alert.region}
+                </p>
               </div>
-              <p className="mt-0.5 text-xs text-slate-500">
-                Vessel ID: {alert.boatId} • {alert.region}
+            </div>
+
+            <button
+              type="button"
+              disabled={isSaving}
+              onClick={onClose}
+              aria-label="Close SOS details"
+              className="rounded-lg p-1.5 text-sky-200 transition-colors hover:bg-white/15 hover:text-white"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+
+        {/* Body */}
+        <div className="space-y-4 p-6">
+          {/* Telemetry Metadata Grid */}
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2.5">
+              <p className="flex items-center gap-1 text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
+                <MapPin className="h-3 w-3 text-sky-600" aria-hidden="true" />
+                Coordinates
+              </p>
+              <p className="mt-1 font-mono text-xs font-semibold text-slate-800">
+                {formatCoordinates(alert.lat, alert.lng)}
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2.5">
+              <p className="flex items-center gap-1 text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
+                <Clock className="h-3 w-3 text-sky-600" aria-hidden="true" />
+                Logged At
+              </p>
+              <p className="mt-1 text-xs font-semibold text-slate-800">
+                {formatDateTime(alert.triggeredAt)}
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2.5">
+              <p className="flex items-center gap-1 text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
+                <UserCheck className="h-3 w-3 text-sky-600" aria-hidden="true" />
+                Assigned Officer
+              </p>
+              <p className="mt-1 truncate text-xs font-semibold text-slate-800">
+                {alert.assignedOfficer || 'Unassigned'}
               </p>
             </div>
           </div>
 
-          <button
-            type="button"
-            disabled={isSaving}
-            onClick={onClose}
-            aria-label="Close SOS details"
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+          {/* Trigger Reason Callout */}
+          <div
+            className={`rounded-xl border border-slate-200/90 border-l-4 bg-white px-4 py-3 shadow-2xs ${getPriorityBorder(
+              alert.priority
+            )}`}
           >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
-
-        <div className="mt-4 space-y-3 text-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 p-3">
-            <div className="flex items-center gap-2 text-xs text-slate-600">
-              <Navigation className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-              <span className="font-mono font-medium text-slate-800">
-                {formatCoordinates(alert.lat, alert.lng)}
-              </span>
-            </div>
-            <div className="flex items-center gap-2 text-xs text-slate-600">
-              <Clock className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-              <span>{formatDateTime(alert.triggeredAt)}</span>
-            </div>
-          </div>
-
-          <div className="space-y-1">
-            <p className="text-xs font-semibold text-slate-500 uppercase">Trigger Reason</p>
-            <p className="text-sm text-slate-800">{alert.reason}</p>
-          </div>
-
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-slate-500">
-              Assigned Officer: <strong className="text-slate-800">{alert.assignedOfficer}</strong>
-            </span>
-            <StatusBadge value={alert.dataOrigin === 'live' ? 'Live' : 'Demonstration'} size="xs" />
+            <p className="flex items-center gap-1.5 text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
+              <Radio className="h-3 w-3 text-rose-500" aria-hidden="true" />
+              Trigger Reason
+            </p>
+            <p className="mt-1 text-sm leading-snug font-medium text-slate-800">
+              {alert.reason}
+            </p>
           </div>
 
           {canUpdateStatus ? (
-            <form onSubmit={handleSave} className="mt-4 space-y-3 border-t border-slate-100 pt-4">
+            <form onSubmit={handleSave} className="space-y-4 border-t border-slate-100 pt-4">
               {error && (
-                <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+                <p
+                  role="alert"
+                  className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-700"
+                >
                   {error}
                 </p>
               )}
 
-              <div>
-                <label
-                  htmlFor="sos-status-select"
-                  className="block text-xs font-semibold text-slate-700"
+              <div className="space-y-2">
+                <span className="block text-xs font-semibold text-slate-700">
+                  Response Status
+                </span>
+                <div
+                  className="grid grid-cols-2 gap-2 sm:grid-cols-4"
+                  role="radiogroup"
+                  aria-label="Update response status"
                 >
-                  Update Response Status
-                </label>
-                <select
-                  id="sos-status-select"
-                  value={nextStatus}
-                  onChange={(e) => setNextStatus(e.target.value)}
-                  disabled={isSaving}
-                  className="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-500/15"
-                >
-                  {STATUS_OPTIONS.map((opt) => (
-                    <option key={opt} value={opt}>
-                      {opt}
-                    </option>
-                  ))}
-                </select>
+                  {STATUS_OPTIONS.map((opt) => {
+                    const selected = nextStatus === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={selected}
+                        disabled={isSaving}
+                        onClick={() => setNextStatus(opt.id)}
+                        className={`flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-semibold transition-all ${
+                          selected
+                            ? opt.activeClasses
+                            : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'
+                        }`}
+                      >
+                        <span className={`h-2 w-2 rounded-full ${opt.dot}`} aria-hidden="true" />
+                        <span>{opt.id}</span>
+                        {selected && <Check className="h-3 w-3 shrink-0" aria-hidden="true" />}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               <div>
@@ -158,34 +247,41 @@ export function SosDetailModal({
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   disabled={isSaving}
-                  className="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-500/15"
+                  placeholder="Record coast guard acknowledgment, patrol craft assignment, or resolution notes..."
+                  className="mt-1.5 block w-full rounded-xl border border-slate-200 bg-slate-50/40 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-sky-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/15"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-2">
+              <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 pt-3">
                 <button
                   type="button"
                   onClick={onClose}
                   disabled={isSaving}
-                  className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#072B53] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0A3A70] disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#051B38] via-[#073B6B] to-[#0284C7] px-5 py-2 text-xs font-semibold text-white shadow-md shadow-sky-900/20 transition-all hover:-translate-y-0.5 hover:from-[#07244A] hover:to-[#0396DE] disabled:opacity-60 disabled:hover:translate-y-0"
                 >
-                  {isSaving && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
+                  {isSaving ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Save className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
                   <span>Save Response Status</span>
                 </button>
               </div>
             </form>
           ) : (
-            <div className="mt-3 flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600">
-              <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="h-4 w-4 text-sky-600" aria-hidden="true" />
-                Response status updates are restricted to Rescue Officers &amp; Administrators.
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-sky-200/80 bg-sky-50/60 px-4 py-3 text-xs text-slate-700">
+              <span className="inline-flex items-center gap-2">
+                <ShieldCheck className="h-4 w-4 shrink-0 text-sky-600" aria-hidden="true" />
+                <span>
+                  Response status updates are restricted to Rescue Officers &amp; Administrators.
+                </span>
               </span>
               <StatusBadge value={alert.status} size="xs" />
             </div>
