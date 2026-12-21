@@ -11,7 +11,6 @@ import {
 } from 'lucide-react';
 import { dashboardClient } from '../../../services/dashboardClient';
 import { StatusBadge } from '../ui/StatusBadge';
-import { DemoBanner } from '../ui/DemoBanner';
 import { EmptyState } from '../ui/EmptyState';
 import { formatCoordinates, formatDateTime } from '../ui/formatters';
 
@@ -108,18 +107,22 @@ export function BoatManagementPage({ user, searchQuery }) {
     Alerting: boats.filter((b) => b.commStatus === 'Alerting').length,
   };
 
+  function getSignalLabel(strength = '') {
+    return String(strength).split(' ')[0] || 'Nominal';
+  }
+
   return (
     <div className="space-y-5">
-      {/* Maritime Fleet Registry Hero Header */}
+      {/* Compact Fleet Registry Header */}
       <section
         aria-label="Boat Management header"
-        className="relative overflow-hidden rounded-2xl border border-[#0D3B6E]/60 bg-gradient-to-br from-[#051833] via-[#092C5C] to-[#0369A1] p-6 text-white shadow-lg shadow-sky-950/15"
+        className="relative overflow-hidden rounded-2xl border border-[#0D3B6E]/60 bg-gradient-to-br from-[#051833] via-[#092C5C] to-[#0369A1] px-6 py-5 text-white shadow-lg shadow-sky-950/15"
       >
         <svg
           aria-hidden="true"
           viewBox="0 0 240 240"
           fill="none"
-          className="pointer-events-none absolute -top-14 -right-10 h-60 w-60 text-cyan-300 opacity-[0.09]"
+          className="pointer-events-none absolute -top-14 -right-10 h-56 w-56 text-cyan-300 opacity-[0.09]"
         >
           <circle cx="120" cy="120" r="96" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 6" />
           <circle cx="120" cy="120" r="64" stroke="currentColor" strokeWidth="1" />
@@ -127,26 +130,25 @@ export function BoatManagementPage({ user, searchQuery }) {
         </svg>
 
         <div className="relative z-10 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full border border-cyan-400/25 bg-white/10 px-3 py-1 text-[11px] font-semibold tracking-wider text-cyan-200 uppercase backdrop-blur-xs">
-                <span className="h-2 w-2 animate-pulse rounded-full bg-cyan-400" aria-hidden="true" />
-                <span>Fleet &amp; Transponder Registry</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-sky-100">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/25 bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold tracking-wider text-cyan-200 uppercase backdrop-blur-xs">
                 <Anchor className="h-3 w-3 text-cyan-300" aria-hidden="true" />
                 <span>{boats.length} Vessels Registered</span>
               </span>
+              <span className="rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-sky-100">
+                Simulated Demo Telemetry
+              </span>
             </div>
 
-            <h1 className="font-display text-2xl font-bold tracking-tight text-white sm:text-[1.8rem]">
+            <h1 className="font-display text-2xl font-bold tracking-tight text-white">
               Boat{' '}
               <span className="bg-gradient-to-r from-cyan-300 to-sky-200 bg-clip-text text-transparent">
                 Management
               </span>
             </h1>
-            <p className="text-sm text-sky-100/85">
-              Registered vessels, AIS transponder hardware health, and signal diagnostics.
+            <p className="text-sm text-sky-100/80">
+              Registered vessels, transponder health, and live signal status.
             </p>
           </div>
 
@@ -190,8 +192,6 @@ export function BoatManagementPage({ user, searchQuery }) {
         </div>
       )}
 
-      <DemoBanner />
-
       {/* Communication Status Filter Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
@@ -223,7 +223,7 @@ export function BoatManagementPage({ user, searchQuery }) {
         </div>
 
         <span className="text-xs text-slate-500">
-          Showing {filteredBoats.length} of {boats.length} vessels
+          {filteredBoats.length} of {boats.length} shown
         </span>
       </div>
 
@@ -249,16 +249,14 @@ export function BoatManagementPage({ user, searchQuery }) {
             className="h-1 w-full bg-gradient-to-r from-[#061A38] via-sky-500 to-cyan-400"
           />
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[820px] text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50/75 text-xs font-semibold tracking-wide text-slate-500 uppercase">
+            <table className="w-full min-w-[700px] text-left text-sm">
+              <thead className="border-b border-slate-200 bg-slate-50/75 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
                 <tr>
-                  <th className="px-4 py-3.5">Vessel &amp; ID</th>
-                  <th className="px-4 py-3.5">Captain &amp; Sector</th>
-                  <th className="px-4 py-3.5">Device &amp; Health</th>
-                  <th className="px-4 py-3.5">Last Coordinates</th>
-                  <th className="px-4 py-3.5">Comm Status</th>
-                  <th className="px-4 py-3.5">Source</th>
-                  <th className="px-4 py-3.5">Last Update</th>
+                  <th className="px-5 py-3">Vessel</th>
+                  <th className="px-4 py-3">Captain &amp; Sector</th>
+                  <th className="px-4 py-3">Transponder Health</th>
+                  <th className="px-4 py-3">Last Position</th>
+                  <th className="px-5 py-3 text-right">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -267,43 +265,56 @@ export function BoatManagementPage({ user, searchQuery }) {
                     key={boat.id}
                     className="transition-colors hover:bg-sky-50/45"
                   >
-                    <td className="px-4 py-3.5">
-                      <p className="font-semibold text-slate-900">{boat.name}</p>
-                      <p className="font-mono text-xs text-slate-500">
-                        {boat.id} • {boat.registrationId}
-                      </p>
+                    <td className="px-5 py-3.5 whitespace-nowrap">
+                      <div className="flex items-center gap-3">
+                        <span className="rounded-lg bg-slate-900 px-2 py-1 font-mono text-xs font-semibold text-cyan-200">
+                          {boat.id}
+                        </span>
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <p className="font-semibold text-slate-900">{boat.name}</p>
+                            {boat.dataOrigin === 'live' && (
+                              <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700">
+                                Live
+                              </span>
+                            )}
+                          </div>
+                          <p className="font-mono text-xs text-slate-400">
+                            {boat.registrationId}
+                          </p>
+                        </div>
+                      </div>
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td className="px-4 py-3.5 whitespace-nowrap">
                       <p className="font-medium text-slate-800">{boat.captain}</p>
                       <p className="text-xs text-slate-500">{boat.region}</p>
                     </td>
-                    <td className="px-4 py-3.5">
-                      <p className="font-medium text-slate-800">{boat.deviceModel}</p>
-                      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
-                        <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-1.5 py-0.5 font-medium text-emerald-700">
+                    <td
+                      className="px-4 py-3.5 whitespace-nowrap"
+                      title={`${boat.deviceModel} • ${boat.signalStrength}`}
+                    >
+                      <div className="flex items-center gap-2 text-xs">
+                        <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 font-medium text-emerald-700">
                           <BatteryCharging className="h-3.5 w-3.5" aria-hidden="true" />
                           {boat.batteryPct}%
                         </span>
-                        <span className="inline-flex items-center gap-1 rounded-md bg-sky-50 px-1.5 py-0.5 font-medium text-sky-700">
+                        <span className="inline-flex items-center gap-1 rounded-md bg-sky-50 px-2 py-0.5 font-medium text-sky-700">
                           <Signal className="h-3.5 w-3.5" aria-hidden="true" />
-                          {boat.signalStrength}
+                          {getSignalLabel(boat.signalStrength)}
                         </span>
                       </div>
+                      <p className="mt-1 text-[11px] text-slate-400">{boat.deviceModel}</p>
                     </td>
-                    <td className="px-4 py-3.5 font-mono text-slate-700">
-                      {formatCoordinates(boat.lat, boat.lng)}
+                    <td className="px-4 py-3.5 whitespace-nowrap">
+                      <p className="font-mono text-xs text-slate-700">
+                        {formatCoordinates(boat.lat, boat.lng)}
+                      </p>
+                      <p className="text-[11px] text-slate-400">
+                        {formatDateTime(boat.lastReportedAt)}
+                      </p>
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td className="px-5 py-3.5 text-right whitespace-nowrap">
                       <StatusBadge value={boat.commStatus} size="sm" />
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <StatusBadge
-                        value={boat.dataOrigin === 'live' ? 'Live' : 'Demonstration'}
-                        size="sm"
-                      />
-                    </td>
-                    <td className="px-4 py-3.5 text-slate-600">
-                      {formatDateTime(boat.lastReportedAt)}
                     </td>
                   </tr>
                 ))}
