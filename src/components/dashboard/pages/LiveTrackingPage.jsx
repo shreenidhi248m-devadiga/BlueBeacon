@@ -196,7 +196,7 @@ export function LiveTrackingPage({ searchQuery }) {
             setSosModalBoat(boat);
             setSosModalOpen(true);
           }}
-          heightClass="h-[460px] sm:h-[520px]"
+          heightClass="min-h-[460px] sm:min-h-[520px]"
         />
       )}
 

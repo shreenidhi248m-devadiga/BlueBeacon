@@ -78,7 +78,7 @@ export function BoatTrackingMap({
   selectedBoatId,
   onSelectBoat,
   onTriggerSos,
-  heightClass = 'h-[380px] sm:h-[420px]',
+  heightClass = 'min-h-[380px] sm:min-h-[440px]',
 }) {
   const mapContainerRef = useRef(null);
   const mapInstanceRef = useRef(null);
@@ -110,7 +110,16 @@ export function BoatTrackingMap({
     mapInstanceRef.current = map;
     markersLayerRef.current = markersLayer;
 
+    let resizeObserver;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(() => {
+        map.invalidateSize();
+      });
+      resizeObserver.observe(mapContainerRef.current);
+    }
+
     return () => {
+      resizeObserver?.disconnect();
       map.remove();
       mapInstanceRef.current = null;
       markersLayerRef.current = null;
@@ -202,8 +211,8 @@ export function BoatTrackingMap({
           </div>
         </div>
 
-        <div className={`relative isolate z-0 w-full bg-slate-100 ${heightClass}`}>
-          <div ref={mapContainerRef} className="z-0 h-full w-full" />
+        <div className={`relative isolate z-0 flex-1 w-full bg-slate-100 ${heightClass}`}>
+          <div ref={mapContainerRef} className="absolute inset-0 z-0 h-full w-full" />
 
           {/* Custom Zoom Controls */}
           <div className="absolute top-3 right-3 z-[400] flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white/95 shadow-md backdrop-blur-xs">
