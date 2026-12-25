@@ -199,7 +199,7 @@ export function FeedbackReportsPage({ user }) {
         {/* Left: Submission Form Card */}
         <form
           onSubmit={handleSubmit}
-          className="relative space-y-4 overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 p-6 shadow-sm shadow-sky-950/[0.04] lg:col-span-5"
+          className="relative space-y-4 overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 p-6 shadow-sm shadow-sky-950/[0.04] ring-2 ring-transparent transition-all duration-200 hover:border-sky-400/80 hover:shadow-lg hover:shadow-sky-900/10 hover:ring-sky-500/15 lg:col-span-5"
         >
           <div
             aria-hidden="true"
@@ -246,10 +246,10 @@ export function FeedbackReportsPage({ user }) {
                     role="radio"
                     aria-checked={active}
                     onClick={() => setCategory(item.id)}
-                    className={`flex flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-center text-[11px] font-semibold transition-all ${
+                    className={`flex flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-center text-[11px] font-semibold transition-all duration-150 ${
                       active
                         ? 'border-sky-600 bg-sky-50/80 text-sky-900 ring-2 ring-sky-500/15'
-                        : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'
+                        : 'border-slate-200 bg-white text-slate-600 hover:-translate-y-0.5 hover:border-sky-300 hover:bg-sky-50/50 hover:text-sky-900 hover:shadow-xs'
                     }`}
                   >
                     <Icon
@@ -279,7 +279,7 @@ export function FeedbackReportsPage({ user }) {
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
                 placeholder="Brief summary of the report"
-                className="block w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-3.5 pl-10 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-sky-600 focus:ring-2 focus:ring-sky-500/15 focus:outline-none"
+                className="block w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-3.5 pl-10 text-sm text-slate-900 placeholder:text-slate-400 transition hover:border-sky-300 focus:border-sky-600 focus:ring-2 focus:ring-sky-500/15 focus:outline-none"
               />
             </div>
           </div>
@@ -295,7 +295,7 @@ export function FeedbackReportsPage({ user }) {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Include vessel ID, sector, and observed behavior..."
-              className="mt-1.5 block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-sky-600 focus:ring-2 focus:ring-sky-500/15 focus:outline-none"
+              className="mt-1.5 block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition hover:border-sky-300 focus:border-sky-600 focus:ring-2 focus:ring-sky-500/15 focus:outline-none"
             />
           </div>
 
@@ -316,7 +316,7 @@ export function FeedbackReportsPage({ user }) {
         {/* Right: Submitted Reports Card */}
         <section
           aria-label="Submitted reports"
-          className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 p-6 shadow-sm shadow-sky-950/[0.04] lg:col-span-7"
+          className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 p-6 shadow-sm shadow-sky-950/[0.04] ring-2 ring-transparent transition-all duration-200 hover:border-cyan-400/80 hover:shadow-lg hover:shadow-sky-900/10 hover:ring-cyan-500/15 lg:col-span-7"
         >
           <div
             aria-hidden="true"
@@ -368,7 +368,7 @@ export function FeedbackReportsPage({ user }) {
             </div>
           ) : reports.length === 0 ? (
             <div className="mt-5 space-y-5">
-              <div className="flex flex-col items-center rounded-xl border border-sky-100 bg-gradient-to-br from-sky-50/60 via-white to-cyan-50/40 px-6 py-7 text-center">
+              <div className="flex flex-col items-center rounded-xl border border-sky-100 bg-gradient-to-br from-sky-50/60 via-white to-cyan-50/40 px-6 py-7 text-center transition-all duration-200 hover:border-sky-300/80 hover:from-sky-50/90 hover:to-cyan-50/70">
                 <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-sky-200/80 bg-white text-sky-600 shadow-xs">
                   <MessageSquareWarning className="h-5 w-5" aria-hidden="true" />
                 </div>
@@ -392,7 +392,7 @@ export function FeedbackReportsPage({ user }) {
                       key={tpl.subject}
                       type="button"
                       onClick={() => applyTemplate(tpl)}
-                      className="group rounded-xl border border-slate-200/90 bg-slate-50/50 p-3 text-left transition-all hover:-translate-y-0.5 hover:border-sky-300 hover:bg-sky-50/60 hover:shadow-xs"
+                      className="group rounded-xl border border-slate-200/90 bg-slate-50/50 p-3 text-left ring-2 ring-transparent transition-all duration-200 hover:-translate-y-0.5 hover:border-sky-400 hover:bg-sky-50/80 hover:shadow-md hover:shadow-sky-900/10 hover:ring-sky-500/15"
                     >
                       <p className="text-[11px] font-semibold text-sky-700">
                         {tpl.category === 'Device Hardware' ? 'Beacon Hardware' : tpl.category}
